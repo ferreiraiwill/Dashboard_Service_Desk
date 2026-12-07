@@ -1,6 +1,7 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/pagesMetadata/1.1.0/schema.json",
   "pageOrder": [
+    "capa",
     "visao_executiva",
     "sla_por_grupo",
     "fluxo_incidente",
@@ -9,5 +10,5 @@
     "detalhe_incidente",
     "sobre"
   ],
-  "activePageName": "visao_executiva"
+  "activePageName": "capa"
 }

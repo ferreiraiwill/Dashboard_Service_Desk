@@ -62,6 +62,11 @@
           "name": "PortfolioBI.json",
           "path": "PortfolioBI.json",
           "type": "CustomTheme"
+        },
+        {
+          "name": "linkedin.svg",
+          "path": "linkedin.svg",
+          "type": "Image"
         }
       ]
     }

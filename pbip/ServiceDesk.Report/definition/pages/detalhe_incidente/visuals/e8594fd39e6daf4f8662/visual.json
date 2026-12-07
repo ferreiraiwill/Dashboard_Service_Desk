@@ -2,7 +2,7 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "e8594fd39e6daf4f8662",
   "position": {
-    "x": 344.67,
+    "x": 160.0,
     "y": 88,
     "z": 1400,
     "height": 92,
@@ -23,12 +23,12 @@
                       "Entity": "_Medidas"
                     }
                   },
-                  "Property": "Grupo Final do Incidente"
+                  "Property": "Prioridade do Incidente"
                 }
               },
-              "queryRef": "_Medidas.Grupo Final do Incidente",
-              "nativeQueryRef": "Grupo Final do Incidente",
-              "displayName": "Grupo final"
+              "queryRef": "_Medidas.Prioridade do Incidente",
+              "nativeQueryRef": "Prioridade do Incidente",
+              "displayName": "Prioridade"
             }
           ]
         }

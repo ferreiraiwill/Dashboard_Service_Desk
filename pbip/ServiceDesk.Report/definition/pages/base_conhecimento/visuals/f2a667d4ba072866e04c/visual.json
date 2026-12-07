@@ -3,7 +3,7 @@
   "name": "f2a667d4ba072866e04c",
   "position": {
     "x": 18,
-    "y": 386,
+    "y": 322,
     "z": 1000,
     "height": 58,
     "width": 130,
@@ -20,14 +20,14 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "dim_group"
+                      "Entity": "dim_date"
                     }
                   },
-                  "Property": "group_name"
+                  "Property": "month_year_label"
                 }
               },
-              "queryRef": "dim_group.group_name",
-              "nativeQueryRef": "group_name",
+              "queryRef": "dim_date.month_year_label",
+              "nativeQueryRef": "month_year_label",
               "active": true
             }
           ]
@@ -61,7 +61,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Grupo final'"
+                  "Value": "'Mês de abertura'"
                 }
               }
             },

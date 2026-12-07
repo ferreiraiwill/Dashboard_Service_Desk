@@ -2,7 +2,7 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "80c95ed1f9c477c6cf64",
   "position": {
-    "x": 898.67,
+    "x": 714.0,
     "y": 88,
     "z": 1700,
     "height": 92,
@@ -23,12 +23,12 @@
                       "Entity": "_Medidas"
                     }
                   },
-                  "Property": "Reatribuições"
+                  "Property": "MTTR (h)"
                 }
               },
-              "queryRef": "_Medidas.Reatribuições",
-              "nativeQueryRef": "Reatribuições",
-              "displayName": "Reatribuições"
+              "queryRef": "_Medidas.MTTR (h)",
+              "nativeQueryRef": "MTTR (h)",
+              "displayName": "Horas até resolver"
             }
           ]
         }
@@ -83,7 +83,7 @@
                           "Entity": "_Medidas"
                         }
                       },
-                      "Property": "Cor Texto Reatribuição"
+                      "Property": "Cor Texto MTTR"
                     }
                   }
                 }

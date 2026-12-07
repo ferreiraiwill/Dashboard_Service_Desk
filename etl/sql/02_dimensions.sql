@@ -50,6 +50,8 @@ SELECT
     CAST(left(priority, 1) AS INTEGER) AS priority_order,
     CASE left(priority, 1) WHEN '1' THEN '1 - Crítica' WHEN '2' THEN '2 - Alta'
                            WHEN '3' THEN '3 - Moderada' WHEN '4' THEN '4 - Baixa' END AS prioridade,
+    CASE left(priority, 1) WHEN '1' THEN 'Crítica' WHEN '2' THEN 'Alta'
+                           WHEN '3' THEN 'Moderada' WHEN '4' THEN 'Baixa' END AS prioridade_nome,
     CASE left(impact, 1)   WHEN '1' THEN '1 - Alto' WHEN '2' THEN '2 - Médio'
                            WHEN '3' THEN '3 - Baixo' END AS impacto,
     CASE left(urgency, 1)  WHEN '1' THEN '1 - Alta' WHEN '2' THEN '2 - Média'

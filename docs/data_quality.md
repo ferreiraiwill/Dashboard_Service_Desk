@@ -1,6 +1,6 @@
 # Qualidade de dados — Projeto 1 (Service Desk)
 
-> Gerado por `etl/01_servicenow.py` em 2026-12-07 11:36. Reexecute o ETL para atualizar. Os mesmos testes rodam no `pytest`.
+> Gerado por `etl/01_servicenow.py` em 2026-12-07 14:16. Reexecute o ETL para atualizar. Os mesmos testes rodam no `pytest`.
 
 **Resultado: 53/53 testes aprovados.**
 
@@ -66,7 +66,7 @@
 
 | Tabela | Linhas | Tamanho (KB) |
 |---|---:|---:|
-| `fact_incident` | 24,918 | 822 |
+| `fact_incident` | 24,918 | 817 |
 | `fact_incident_event` | 141,712 | 2,234 |
 | `fact_reassignment` | 17,914 | 185 |
 | `dim_date` | 731 | 10 |

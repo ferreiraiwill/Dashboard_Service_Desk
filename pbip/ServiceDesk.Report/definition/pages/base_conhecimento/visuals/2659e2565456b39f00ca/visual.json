@@ -2,7 +2,7 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "2659e2565456b39f00ca",
   "position": {
-    "x": 1046.4,
+    "x": 824.8,
     "y": 88,
     "z": 1900,
     "height": 92,
@@ -23,12 +23,12 @@
                       "Entity": "_Medidas"
                     }
                   },
-                  "Property": "MTTR Mediana sem Artigo (h)"
+                  "Property": "MTTR Mediana com Artigo (h)"
                 }
               },
-              "queryRef": "_Medidas.MTTR Mediana sem Artigo (h)",
-              "nativeQueryRef": "MTTR Mediana sem Artigo (h)",
-              "displayName": "MTTR med. s/ artigo (h)"
+              "queryRef": "_Medidas.MTTR Mediana com Artigo (h)",
+              "nativeQueryRef": "MTTR Mediana com Artigo (h)",
+              "displayName": "MTTR med. c/ artigo (h)"
             }
           ]
         }

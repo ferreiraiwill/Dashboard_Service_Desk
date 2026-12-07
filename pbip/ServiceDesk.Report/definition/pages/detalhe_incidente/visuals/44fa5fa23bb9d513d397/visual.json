@@ -2,7 +2,7 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "44fa5fa23bb9d513d397",
   "position": {
-    "x": 1083.33,
+    "x": 898.67,
     "y": 88,
     "z": 1800,
     "height": 92,
@@ -23,12 +23,12 @@
                       "Entity": "_Medidas"
                     }
                   },
-                  "Property": "Trocas de Grupo"
+                  "Property": "Reatribuições"
                 }
               },
-              "queryRef": "_Medidas.Trocas de Grupo",
-              "nativeQueryRef": "Trocas de Grupo",
-              "displayName": "Trocas de grupo"
+              "queryRef": "_Medidas.Reatribuições",
+              "nativeQueryRef": "Reatribuições",
+              "displayName": "Reatribuições"
             }
           ]
         }
@@ -77,8 +77,13 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Literal": {
-                      "Value": "'#252423'"
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "_Medidas"
+                        }
+                      },
+                      "Property": "Cor Texto Reatribuição"
                     }
                   }
                 }

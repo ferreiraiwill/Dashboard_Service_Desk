@@ -42,11 +42,12 @@ backlog, reabertura, reatribuição entre grupos e uso da base de conhecimento.
 
 ## O relatório
 
-Sete páginas no Power BI Desktop, salvas como **PBIP** (relatório em PBIR e modelo em TMDL, ambos texto e versionados).
+Uma capa e sete páginas no Power BI Desktop, salvas como **PBIP** (relatório em PBIR e modelo em TMDL, ambos texto e versionados).
 O público são os **gestores das áreas**: toda página tem formatação condicional que mostra, de imediato, o que está na meta e o que pede ação.
 
 | Página | Responde | |
 |---|---|---|
+| **Capa** | Pergunta de negócio, os quatro KPIs do período, leitura rápida e entrada no relatório | [captura](docs/img/00_capa.png) |
 | **Visão executiva** | SLA vs. meta, MTTR, backlog, reabertura e reatribuição, com tendência semanal | [captura](docs/img/01_visao_executiva.png) |
 | **SLA por grupo** | Matriz grupo × prioridade com status por cor e drill até o analista; ranking de onde o SLA quebra em volume | [captura](docs/img/02_sla_por_grupo.png) |
 | **Fluxo do incidente** | Quanto tempo o chamado passa em cada estado e o custo da espera | [captura](docs/img/03_fluxo_incidente.png) |
@@ -56,11 +57,12 @@ O público são os **gestores das áreas**: toda página tem formatação condic
 | **Sobre** | Fonte, método, atualização, limitações e legenda de cores | [captura](docs/img/07_sobre.png) |
 
 <table>
+<tr><td><img src="docs/img/00_capa.png" alt="Capa"></td><td><img src="docs/img/01_visao_executiva.png" alt="Visão executiva"></td></tr>
 <tr><td><img src="docs/img/02_sla_por_grupo.png" alt="SLA por grupo"></td><td><img src="docs/img/04_ping_pong.png" alt="Ping-pong"></td></tr>
 <tr><td><img src="docs/img/03_fluxo_incidente.png" alt="Fluxo do incidente"></td><td><img src="docs/img/06_detalhe_incidente.png" alt="Detalhe do incidente"></td></tr>
 </table>
 
-**Modelo semântico:** 70 medidas DAX em 9 pastas de exibição, todas com descrição. O catálogo completo está em
+**Modelo semântico:** 72 medidas DAX em 9 pastas de exibição, todas com descrição. O catálogo completo está em
 [`docs/medidas_dax.md`](docs/medidas_dax.md), gerado a partir do TMDL. Outras escolhas de modelagem:
 medidas implícitas desabilitadas, chaves técnicas ocultas, `dim_date` marcada como tabela de datas e
 ordenação por colunas numéricas (meses, dias, prioridade, estados).
@@ -71,7 +73,9 @@ roda em **127 ms** no motor do Power BI, bem abaixo do limite de 1 s por visual.
 
 **Design:** moldura azul-marinho, tela branca, navegação lateral entre páginas e cards cinza-claro
 sem borda. Azul-marinho (`#274C77`) é o valor medido, cinza tracejado é a meta e azul-aço (`#6096BA`)
-são os títulos. Não há eixo duplo. O relatório inteiro (layout, tema e formatação) é gerado por
+são os títulos. Não há eixo duplo. Os botões de navegação e a segmentação de prioridade (botões sem o
+número, "Crítica" a "Baixa") têm efeito de mouse: creme ao passar o mouse e amarelo (`#F3DE8A`) ao clicar
+ou quando selecionados. A marca "Service Desk" volta à capa e o ícone do LinkedIn leva ao perfil do autor. O relatório inteiro (layout, tema e formatação) é gerado por
 [`tools/gerar_relatorio.py`](tools/gerar_relatorio.py), versionado e reprodutível.
 
 **Formatação condicional para decisão:** verde = na meta, âmbar = atenção, vermelho = crítico. O status
@@ -80,6 +84,7 @@ sempre vem com número, ícone (✔ ▲ ✖) ou rótulo, nunca só pela cor. As 
 
 | Onde | O que a cor mostra |
 |---|---|
+| Incidentes por semana | Coluna âmbar quando a semana passa da média do período; linha média tracejada com rótulos de dados |
 | Cartões de KPI | Valor e linha de apoio de SLA, MTTR, reabertura e reatribuição contra a meta |
 | Barras de SLA e MTTR | Cada barra pintada pelo próprio status (prioridade, faixa de reatribuição, espera, artigo) |
 | Matriz e tabelas | Fundo da célula de SLA e MTTR; barras de dados no volume fora do SLA e nas trocas |
@@ -198,7 +203,7 @@ Para regenerar o relatório (layout e formatação), com o Power BI Desktop fech
 ├── tests/test_quality.py
 ├── pbip/
 │   ├── ServiceDesk.pbip      # abra este arquivo no Power BI Desktop
-│   ├── ServiceDesk.SemanticModel/   # modelo em TMDL (tabelas, relações, 70 medidas)
+│   ├── ServiceDesk.SemanticModel/   # modelo em TMDL (tabelas, relações, 72 medidas)
 │   └── ServiceDesk.Report/          # relatório em PBIR (7 páginas, tema)
 ├── tools/gerar_doc_medidas.py      # TMDL → docs/medidas_dax.md
 ├── tools/gerar_relatorio.py        # gera o relatório PBIR (layout, tema, formatação condicional)

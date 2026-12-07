@@ -3,9 +3,9 @@
   "name": "ffb6d7a233f77c456b86",
   "position": {
     "x": 160,
-    "y": 50,
+    "y": 16,
     "z": 1300,
-    "height": 38,
+    "height": 36,
     "width": 640,
     "tabOrder": 1300
   },
@@ -19,10 +19,10 @@
               {
                 "textRuns": [
                   {
-                    "value": "Troca = grupo diferente entre atualizações consecutivas. Fundo = status de SLA e MTTR do par. Botão direito num incidente → Detalhar abre a linha do tempo.",
+                    "value": "Ping-pong entre grupos: reatribuição e seu custo",
                     "textStyle": {
-                      "fontSize": "9pt",
-                      "color": "#575555",
+                      "fontSize": "20pt",
+                      "color": "#274C77",
                       "fontFamily": "Segoe UI"
                     }
                   }

@@ -2,7 +2,7 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "d9caf334c03c781db29c",
   "position": {
-    "x": 720.0,
+    "x": 160,
     "y": 88,
     "z": 1300,
     "height": 616,
@@ -19,7 +19,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Como ler as cores",
+                    "value": "Pergunta de negócio",
                     "textStyle": {
                       "fontSize": "12pt",
                       "color": "#274C77",
@@ -31,7 +31,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Azul-marinho = valor medido. Cinza tracejado = meta. Verde = na meta; âmbar = atenção; vermelho = crítico. O status vem sempre com número, ícone (✔ ▲ ✖) ou rótulo, nunca só pela cor.",
+                    "value": "Onde o SLA do Service Desk quebra, e por quê? Público: gestores das áreas de atendimento.",
                     "textStyle": {
                       "fontSize": "10pt",
                       "color": "#252423",
@@ -55,7 +55,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Metas de referência (premissas ajustáveis)",
+                    "value": "Fonte",
                     "textStyle": {
                       "fontSize": "12pt",
                       "color": "#274C77",
@@ -67,7 +67,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "O dataset não traz as metas contratuais. Valores adotados (pasta 9. Metas no modelo):",
+                    "value": "Incident management process enriched event log, UCI Machine Learning Repository, dataset 498 (Amaral, Fantinato e Peres, 2018; DOI 10.24432/C57S4H; licença CC BY 4.0). Log de auditoria real, anonimizado, de uma instância ServiceNow: 141.712 atualizações de 24.918 incidentes.",
                     "textStyle": {
                       "fontSize": "10pt",
                       "color": "#252423",
@@ -79,7 +79,20 @@
               {
                 "textRuns": [
                   {
-                    "value": "• SLA ≥ 80%. Atenção até 15 p.p. abaixo; crítico abaixo disso.",
+                    "value": "https://archive.ics.uci.edu/dataset/498",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#252423",
+                      "fontFamily": "Segoe UI"
+                    },
+                    "url": "https://archive.ics.uci.edu/dataset/498"
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "",
                     "textStyle": {
                       "fontSize": "10pt",
                       "color": "#252423",
@@ -91,11 +104,11 @@
               {
                 "textRuns": [
                   {
-                    "value": "• MTTR mediano ≤ 24 h. Atenção até 48 h; crítico acima.",
+                    "value": "Método",
                     "textStyle": {
-                      "fontSize": "10pt",
-                      "color": "#252423",
-                      "fontFamily": "Segoe UI"
+                      "fontSize": "12pt",
+                      "color": "#274C77",
+                      "fontFamily": "Segoe UI Semibold"
                     }
                   }
                 ]
@@ -103,31 +116,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "• Reabertura ≤ 2%. Atenção até 3%; crítico acima.",
-                    "textStyle": {
-                      "fontSize": "10pt",
-                      "color": "#252423",
-                      "fontFamily": "Segoe UI"
-                    }
-                  }
-                ]
-              },
-              {
-                "textRuns": [
-                  {
-                    "value": "• Reatribuição média ≤ 0,8. Atenção até 1,0; crítico acima.",
-                    "textStyle": {
-                      "fontSize": "10pt",
-                      "color": "#252423",
-                      "fontFamily": "Segoe UI"
-                    }
-                  }
-                ]
-              },
-              {
-                "textRuns": [
-                  {
-                    "value": "• Linha do tempo: 24 h ou mais sem atualização = atenção; 72 h ou mais = crítico.",
+                    "value": "ETL em Python + DuckDB (SQL versionado) gera um modelo estrela em Parquet. 53 regras de qualidade bloqueiam o pipeline se algo falhar. Layout e formatação deste relatório também são gerados por código.",
                     "textStyle": {
                       "fontSize": "10pt",
                       "color": "#252423",
@@ -151,7 +140,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Limitações do dado",
+                    "value": "Atualização",
                     "textStyle": {
                       "fontSize": "12pt",
                       "color": "#274C77",
@@ -163,7 +152,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "• 98% dos incidentes foram abertos entre 29/02 e 31/05/2016; as tendências usam as 13 semanas completas.",
+                    "value": "Dataset estático (histórico). Para atualizar: python etl/01_servicenow.py e Atualizar no Power BI.",
                     "textStyle": {
                       "fontSize": "10pt",
                       "color": "#252423",
@@ -175,7 +164,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "• Todos os incidentes estão fechados: o backlog é histórico (aberto no fim de cada dia).",
+                    "value": "",
                     "textStyle": {
                       "fontSize": "10pt",
                       "color": "#252423",
@@ -187,11 +176,11 @@
               {
                 "textRuns": [
                   {
-                    "value": "• 1.556 incidentes fechados não têm data de resolução: ficam fora do MTTR.",
+                    "value": "Código, documentação e testes",
                     "textStyle": {
-                      "fontSize": "10pt",
-                      "color": "#252423",
-                      "fontFamily": "Segoe UI"
+                      "fontSize": "12pt",
+                      "color": "#274C77",
+                      "fontFamily": "Segoe UI Semibold"
                     }
                   }
                 ]
@@ -199,24 +188,13 @@
               {
                 "textRuns": [
                   {
-                    "value": "• O dataset traz só o resultado do SLA (made_sla), sem a meta em horas nem as pausas do relógio.",
+                    "value": "github.com/ferreiraiwill/portfolio-bi-01-service-desk",
                     "textStyle": {
                       "fontSize": "10pt",
                       "color": "#252423",
                       "fontFamily": "Segoe UI"
-                    }
-                  }
-                ]
-              },
-              {
-                "textRuns": [
-                  {
-                    "value": "• Grupos, analistas, categorias e locais são códigos anonimizados.",
-                    "textStyle": {
-                      "fontSize": "10pt",
-                      "color": "#252423",
-                      "fontFamily": "Segoe UI"
-                    }
+                    },
+                    "url": "https://github.com/ferreiraiwill/portfolio-bi-01-service-desk"
                   }
                 ]
               }

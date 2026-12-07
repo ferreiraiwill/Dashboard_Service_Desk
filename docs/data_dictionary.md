@@ -89,7 +89,7 @@ No modelo Power BI, `dim_group` também é carregada como **`dim_group_origem`**
 | `dim_group` | 79 | `group_key`, `group_name` | Grupos de atendimento |
 | `dim_analyst` | 235 | `analyst_key`, `analyst_name` | Analistas (`assigned_to`) |
 | `dim_category` | 2.092 | `category_key`, `category`, `subcategory`, `symptom` | Hierarquia categoria → subcategoria → sintoma |
-| `dim_priority` | 8 | `priority_key`, `impact`, `urgency`, `priority`, `priority_order`, `prioridade`, `impacto`, `urgencia` | Matriz impacto × urgência; rótulos em PT |
+| `dim_priority` | 8 | `priority_key`, `impact`, `urgency`, `priority`, `priority_order`, `prioridade`, `prioridade_nome`, `impacto`, `urgencia` | Matriz impacto × urgência; rótulos em PT (`prioridade_nome` = sem o número, para botões) |
 | `dim_ci` | 51 | `ci_key`, `ci_name` | Item de configuração (99,7% não informado) |
 | `dim_channel` | 6 | `channel_key`, `contact_type`, `canal` | Canal de abertura |
 | `dim_location` | 225 | `location_key`, `location_name` | Local |

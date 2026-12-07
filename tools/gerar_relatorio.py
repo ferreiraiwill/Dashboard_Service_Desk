@@ -130,6 +130,18 @@ NAV_PAGES = [("visao_executiva", "Visão executiva"), ("sla_por_grupo", "SLA por
              ("fluxo_incidente", "Fluxo do incidente"), ("ping_pong", "Ping-pong"),
              ("base_conhecimento", "Conhecimento"), ("sobre", "Sobre")]
 GITHUB = "https://github.com/ferreiraiwill/portfolio-bi-01-service-desk"
+LINKEDIN = "https://www.linkedin.com/in/ferreirawilson/"
+LINKEDIN_IMG = "linkedin.svg"
+# Ícone oficial do LinkedIn ("in" bug, cor #0A66C2); letras em branco por baixo do recorte
+LINKEDIN_SVG = (
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="96" height="96">'
+    '<rect x="1.2" y="1.2" width="21.6" height="21.6" fill="#FFFFFF"/>'
+    '<path fill="#0A66C2" d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 '
+    '2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 '
+    '7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 '
+    '2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 '
+    '24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>')
+HOVER, PRESS = CREAM, YELLOW  # estados dos botões: passar o mouse / clicar (amarelo = selecionado)
 
 
 class Page:
@@ -164,8 +176,9 @@ class Page:
         self.add("textbox", 8, 8, W - 16, H - 16,
                  objects={"general": [{"properties": {"paragraphs": [{"textRuns": [{"value": ""}]}]}}]},
                  cobj=container(fill=WHITE, radius=18, header=False, pad=(0, 0, 0, 0)))
-        self.text(NAV_X, 22, NAV_W + 8, 52, [[("Service Desk", 15, NAVY, "Segoe UI Semibold")],
-                                             [("Operação ServiceNow", 8, STEEL, "Segoe UI")]])
+        self.button(NAV_X - 6, 18, NAV_W + 14, 34, "Service Desk", page="capa", size=15, align="left",
+                    font="Segoe UI Semibold", tooltip="Voltar à capa")
+        self.text(NAV_X + 4, 50, NAV_W, 20, [[("Operação ServiceNow", 8, STEEL, "Segoe UI")]])
         y = 92
         if back:
             self.button(NAV_X, y, NAV_W, 30, "← Voltar", back=True)
@@ -177,25 +190,49 @@ class Page:
         for spec in nav_slicers:
             self.slicer(NAV_X - 4, y, NAV_W + 8, 58, *spec)
             y += 64
-        self.text(NAV_X, 644, NAV_W + 8, 52, [
-            [("Wilson Ferreira", 8, STEEL, "Segoe UI")],
-            [("Código no GitHub ↗", 8, NAVY, "Segoe UI Semibold", GITHUB)]])
+        self.linkedin(NAV_X + (NAV_W - 34) / 2, 652, 34)
 
-    def button(self, x, y, w, h, label, page=None, current=False, back=False):
-        txt = {"show": b(True), "text": s(label), "fontColor": color(NAVY), "fontSize": n(10),
-               "fontFamily": s("Segoe UI Semibold" if current else "Segoe UI"),
-               "horizontalAlignment": s("center"), "verticalAlignment": s("middle")}
+    def linkedin(self, x, y, size):
+        """Ícone oficial do LinkedIn com link para o perfil do autor."""
+        cobj = container(bg=False, header=False, pad=(0, 0, 0, 0))
+        cobj["visualLink"] = [{"properties": {"show": b(True), "type": s("WebUrl"), "webUrl": s(LINKEDIN),
+                                              "tooltip": s("Wilson Ferreira no LinkedIn"),
+                                              "showDefaultTooltip": b(False)}}]
+        self.add("image", x, y, size, size, cobj=cobj, objects={
+            "general": [{"properties": {"imageUrl": {"expr": {"ResourcePackageItem": {
+                "PackageName": "RegisteredResources", "PackageType": 1, "ItemName": LINKEDIN_IMG}}}}}],
+            "imageScaling": [{"properties": {"imageScalingType": s("Fit")}}]})
+
+    def button(self, x, y, w, h, label, page=None, current=False, back=False, size=10, align="center",
+               font=None, base=None, fg=NAVY, hover=HOVER, press=PRESS, tooltip=None):
+        """Botão de navegação com efeito de mouse: padrão → hover (creme) → clique (amarelo)."""
+        base = base or (ICE if current else WHITE)
+        font = font or ("Segoe UI Semibold" if current else "Segoe UI")
+
+        def txt(state, col, f):
+            return {"properties": {"text": s(label), "fontColor": color(col), "fontSize": n(size),
+                                   "fontFamily": s(f), "horizontalAlignment": s(align),
+                                   "verticalAlignment": s("middle"), "leftMargin": i(8 if align == "left" else 0)},
+                    "selector": {"id": state}}
+
+        def fill(state, col):
+            return {"properties": {"fillColor": color(col), "transparency": n(0)}, "selector": {"id": state}}
         objects = {
             "icon": [{"properties": {"shapeType": s("blank")}, "selector": {"id": "default"}},
                      {"properties": {"show": b(False)}}],
-            "text": [{"properties": txt}, {"properties": txt, "selector": {"id": "default"}}],
-            "fill": [{"properties": {"show": b(False)}}],
+            "text": [{"properties": {"show": b(True)}}, txt("default", fg, font), txt("hover", NAVY, "Segoe UI Semibold"),
+                     txt("press", NAVY, "Segoe UI Semibold")],
+            "fill": [{"properties": {"show": b(True)}}, fill("default", base), fill("hover", hover), fill("press", press)],
             "outline": [{"properties": {"show": b(False)}}],
+            "shape": [{"properties": {"tileShape": s("rectangleRounded"), "rectangleRoundedCurve": i(8)}}],
         }
         link = {"show": b(True), "type": s("Back" if back else "PageNavigation")}
         if page:
             link["navigationSection"] = s(page)
-        cobj = container(bg=current or back, fill=ICE if current else CARD, radius=8, header=False, pad=(0, 0, 0, 0))
+        if tooltip:
+            link["tooltip"] = s(tooltip)
+            link["showDefaultTooltip"] = b(False)
+        cobj = container(bg=False, header=False, pad=(0, 0, 0, 0))
         cobj["visualLink"] = [{"properties": link}]
         self.add("actionButton", x, y, w, h, objects=objects, cobj=cobj)
 
@@ -219,7 +256,7 @@ class Page:
         self.text(MX, 16, 640, 36, [[(title, 20, NAVY, "Segoe UI")]])
         self.text(MX, 50, 640 if tiles else MW, 38, [[(subtitle, 9, TXT, "Segoe UI")]])
         if tiles:
-            self.tiles(MR - 440, 24, 440, 34, "dim_priority", "prioridade")
+            self.priority_buttons(MR - 420, 16, 420, 50)
 
     def card(self, x, y, w, h, measure, label=None, size=22, col=INK, bg=True, align="left", colmeasure=None,
              font="Segoe UI Semibold", pad=(8, 26, 10, 6), label_col=STEEL, fill=CARD):
@@ -269,6 +306,32 @@ class Page:
         self.add("slicer", x, y, w, h, query={"Values": {"projections": [proj(CF(t, c), active=True)]}},
                  objects=objects, cobj=container(bg=False, pad=(2, 2, 4, 4), header=False))
 
+    def priority_buttons(self, x, y, w, h):
+        """Segmentação em botões (estilo da referência): branco → hover creme → selecionado amarelo."""
+        def st(state, props):
+            return {"properties": props, "selector": {"id": state}}
+        objects = {
+            "layout": [{"properties": {"rowCount": i(1), "columnCount": i(4)}}],
+            "value": [st("default", {"fontColor": color(NAVY), "fontSize": n(9), "fontFamily": s("Segoe UI"),
+                                     "horizontalAlignment": s("center")}),
+                      st("interaction:hover", {"fontColor": color(NAVY), "fontFamily": s("Segoe UI Semibold")}),
+                      st("selection:selected", {"fontColor": color(NAVY), "fontFamily": s("Segoe UI Semibold")})],
+            "fillCustom": [{"properties": {"show": b(True)}},
+                           st("default", {"fillColor": color(WHITE), "transparency": n(0)}),
+                           st("interaction:hover", {"fillColor": color(HOVER), "transparency": n(0)}),
+                           st("interaction:press", {"fillColor": color(PRESS), "transparency": n(0)}),
+                           st("selection:selected", {"fillColor": color(YELLOW), "transparency": n(0)})],
+            "outline": [{"properties": {"show": b(True)}}, st("default", {"lineColor": color(NAVY), "weight": n(1)})],
+            "shapeCustomRectangle": [st("default", {"tileShape": s("rectangleRounded"), "rectangleRoundedCurve": i(8)})],
+            "accentBar": [{"properties": {"show": b(False)}}],
+            "label": [{"properties": {"show": b(False)}}],
+            "padding": [st("default", {"paddingSelection": s("Custom"), "paddingUniform": i(2)})],
+            "selection": [{"properties": {"strictSingleSelect": b(False), "selectAllCheckboxEnabled": b(False)}}],
+        }
+        self.add("advancedSlicerVisual", x, y, w, h,
+                 query={"Values": {"projections": [proj(CF("dim_priority", "prioridade_nome"), active=True)]}},
+                 objects=objects, cobj=container(bg=False, pad=(0, 0, 0, 0), header=False))
+
     def tiles(self, x, y, w, h, t, c):
         """Segmentação em blocos horizontais (estilo da referência), sem cabeçalho."""
         objects = {
@@ -297,15 +360,23 @@ class Page:
         }
 
     def bar(self, x, y, w, h, title, cat, measure, label, kind="clusteredBarChart", sort_by_cat=True, labels=True,
-            filters=None, tooltips=(), colormeasure=None):
-        objects = self.axes(value_show=not labels, gridlines=not labels)
+            filters=None, tooltips=(), colormeasure=None, axis=None, avg_line=False):
+        objects = self.axes(value_show=not labels if axis is None else axis, gridlines=not labels if axis is None else axis)
         objects["legend"] = [{"properties": {"show": b(False)}}]
         objects["dataPoint"] = [{"properties": {"fill": color(S1)}}]
         if colormeasure:  # cor por status (regra no DAX), com rótulo de dados sempre visível
             objects["dataPoint"].append({"properties": {"fill": mcolor(colormeasure)},
                                          "selector": {"data": [{"dataViewWildcard": {"matchingOption": 1}}]}})
         objects["labels"] = [{"properties": {"show": b(labels), "color": color(INK), "fontSize": n(9),
-                                             "labelPosition": s("OutsideEnd"), "enableBackground": b(False)}}]
+                                             "labelPosition": s("OutsideEnd"), "enableBackground": b(False),
+                                             "labelDisplayUnits": n(1)}}]
+        if avg_line:  # linha média (painel Análise), tracejada em cinza, com rótulo do valor
+            objects["averageLine"] = [{"properties": {
+                "show": b(True), "displayName": s("Média"), "lineColor": color(META), "transparency": n(0),
+                "style": s("dashed"), "position": s("front"), "dataLabelShow": b(True),
+                "dataLabelColor": color(TXT), "dataLabelText": s("NameAndValue"),
+                "dataLabelHorizontalPosition": s("right"), "dataLabelVerticalPosition": s("above"),
+                "dataLabelDisplayUnits": n(1)}, "selector": {"metadata": f"_Medidas.{measure}"}}]
         q = {"Category": {"projections": [proj(cat, active=True)]},
              "Y": {"projections": [proj(MF(measure), label)]}}
         if tooltips:
@@ -314,7 +385,32 @@ class Page:
             [{"field": MF(measure), "direction": "Descending"}]
         self.add(kind, x, y, w, h, query=q, objects=objects, cobj=container(title), sort=sort, filters=filters)
 
-    def line(self, x, y, w, h, title, cat, series, pct=False, filters=None, tooltips=(), markers=False):
+    def columns_avg(self, x, y, w, h, title, cat, measure, label, avg_measure, avg_label, colormeasure,
+                    filters=None, tooltips=()):
+        """Colunas com cor condicional + linha da média (tracejada, cinza) no mesmo eixo: sem eixo duplo."""
+        objects = self.axes(value_show=False, gridlines=False)
+        objects["valueAxis"][0]["properties"]["secShow"] = b(False)  # linha usa a escala das colunas
+        objects["legend"] = [{"properties": {"show": b(True), "position": s("TopRight"), "labelColor": color(TXT),
+                                             "fontSize": n(9)}}]
+        objects["dataPoint"] = [
+            {"properties": {"fill": color(S1)}},
+            {"properties": {"fill": mcolor(colormeasure)},
+             "selector": {"data": [{"dataViewWildcard": {"matchingOption": 1}}]}},
+            {"properties": {"fill": color(META)}, "selector": {"metadata": f"_Medidas.{avg_measure}"}}]
+        objects["lineStyles"] = [{"properties": {"strokeWidth": n(2), "showMarker": b(False), "lineStyle": s("dashed")}}]
+        objects["labels"] = [{"properties": {"show": b(True), "color": color(INK), "fontSize": n(8),
+                                             "labelPosition": s("OutsideEnd"), "labelDisplayUnits": n(1)}},
+                             {"properties": {"show": b(False)}, "selector": {"metadata": f"_Medidas.{avg_measure}"}}]
+        q = {"Category": {"projections": [proj(cat, active=True)]},
+             "Y": {"projections": [proj(MF(measure), label)]},
+             "Y2": {"projections": [proj(MF(avg_measure), avg_label)]}}
+        if tooltips:
+            q["Tooltips"] = {"projections": [proj(MF(t), lab) for t, lab in tooltips]}
+        self.add("lineClusteredColumnComboChart", x, y, w, h, query=q, objects=objects, cobj=container(title),
+                 sort=[{"field": cat, "direction": "Ascending"}], filters=filters)
+
+    def line(self, x, y, w, h, title, cat, series, pct=False, filters=None, tooltips=(), markers=False,
+             labels=False, label_density=None):
         """series: list of (measure, label, color, dashed)"""
         objects = self.axes(pct=pct)
         objects["legend"] = [{"properties": {"show": b(len(series) > 1), "position": s("TopRight"),
@@ -325,7 +421,14 @@ class Page:
                                                  "markerSize": n(4)}}] + [
             {"properties": {"lineStyle": s("dashed" if d else "solid"), "showMarker": b(markers and not d)},
              "selector": {"metadata": f"_Medidas.{m}"}} for m, _, _, d in series]
-        objects["labels"] = [{"properties": {"show": b(False)}}]
+        lab_props = {"show": b(labels), "color": color(INK), "fontSize": n(8), "labelPosition": s("Above"),
+                     "enableBackground": b(True), "backgroundColor": color(CARD), "backgroundTransparency": n(20),
+                     "labelDisplayUnits": n(1)}
+        if label_density is not None:
+            lab_props["labelDensity"] = s(f"{label_density}%")
+        objects["labels"] = [{"properties": lab_props}] + [
+            {"properties": {"show": b(False)}, "selector": {"metadata": f"_Medidas.{m}"}}
+            for m, _, _, d in series if d]  # a meta (tracejada) não leva rótulo
         q = {"Category": {"projections": [proj(cat, active=True)]},
              "Y": {"projections": [proj(MF(m), lab) for m, lab, _, _ in series]}}
         if tooltips:
@@ -386,6 +489,49 @@ R3 = R2 + ROW_H + GAP
 
 pages = []
 
+# 0. Capa ---------------------------------------------------------------------------------------------
+p = Page("capa", "Capa")
+p.text(80, 104, 560, 24, [[("PORTFÓLIO DE BI  ·  PROJETO 1 DE 5", 10, SKY, "Segoe UI Semibold")]])
+p.text(80, 128, 600, 150, [[("Operação de", 38, WHITE, "Segoe UI Semibold")],
+                           [("Service Desk", 38, WHITE, "Segoe UI Semibold")]])
+p.text(80, 278, 560, 40, [[("Onde o SLA quebra, e por quê?", 22, YELLOW, "Segoe UI")]])
+p.text(80, 326, 540, 70, [[("Log real e anonimizado de uma instância ServiceNow: 141.712 atualizações de 24.918 "
+                            "incidentes. Python + DuckDB → modelo estrela → Power BI, com 53 testes de qualidade "
+                            "e formatação condicional para decisão.", 11, ICE, "Segoe UI")]])
+p.button(80, 408, 250, 48, "Entrar no relatório  →", page="visao_executiva", size=13, base=YELLOW, fg=NAVY,
+         font="Segoe UI Semibold", hover=WHITE, press=CREAM)
+p.text(80, 474, 560, 24, [[("Visão executiva  ·  SLA por grupo  ·  Fluxo  ·  Ping-pong  ·  Conhecimento  ·  Sobre",
+                            9, SKY, "Segoe UI")]])
+p.linkedin(80, 616, 36)
+p.text(126, 618, 400, 40, [[("Wilson Ferreira", 11, WHITE, "Segoe UI Semibold")],
+                           [("linkedin.com/in/ferreirawilson", 9, SKY, "Segoe UI", LINKEDIN)]])
+# painel branco com os números do período
+PX, PY, PW, PH = 712, 96, 488, 500
+p.add("textbox", PX, PY, PW, PH,
+      objects={"general": [{"properties": {"paragraphs": [{"textRuns": [{"value": ""}]}]}}]},
+      cobj=container(fill=WHITE, radius=18, header=False, pad=(0, 0, 0, 0)))
+p.text(PX + 24, PY + 20, PW - 48, 28, [[("O período em números", 13, NAVY, "Segoe UI Semibold")]])
+cw, ch = (PW - 48 - GAP) / 2, 132
+for idx, it in enumerate([
+        dict(measure="Incidentes", label="Incidentes", sub="Subtítulo Incidentes"),
+        dict(measure="SLA %", label="SLA cumprido", sub="Subtítulo SLA", subcolor="Cor Status SLA",
+             valcolor="Cor Status SLA"),
+        dict(measure="MTTR Mediana (h)", label="MTTR mediano (h)", sub="Subtítulo MTTR", subcolor="Cor Texto MTTR",
+             valcolor="Cor Texto MTTR"),
+        dict(measure="Reatribuição Média", label="Reatribuição média", sub="Subtítulo Reatribuição",
+             subcolor="Cor Texto Reatribuição", valcolor="Cor Texto Reatribuição")]):
+    r_, c_ = divmod(idx, 2)
+    p.kpi(PX + 24 + c_ * (cw + GAP), PY + 64 + r_ * (ch + GAP), cw, ch, size=28, **it)
+p.text(PX + 24, PY + 64 + 2 * (ch + GAP) + 8, PW - 48, 120, [
+    [("Leitura rápida", 10, NAVY, "Segoe UI Semibold")],
+    [("• Reatribuição é o principal fator de quebra: 0 trocas = 78% de SLA; 4 ou mais = 19%.", 9, INK, "Segoe UI")],
+    [("• Incidentes críticos e altos quase nunca cumprem o SLA (1,9% e 0,5%).", 9, INK, "Segoe UI")],
+    [("• A espera ocupa 39% do tempo de atendimento.", 9, INK, "Segoe UI")],
+    [("Metas de SLA, MTTR e reatribuição são premissas (página Sobre).", 8, TXT, "Segoe UI")]])
+p.text(PX, PY + PH + 14, PW, 20, [[("Fonte: UCI Machine Learning Repository, dataset 498 (CC BY 4.0)", 8, SKY,
+                                    "Segoe UI")]])
+pages.append(p)
+
 # 1. Visão executiva --------------------------------------------------------------------------------
 p = Page("visao_executiva", "Visão executiva")
 p.frame(NAV_STD)
@@ -406,12 +552,13 @@ p.kpi_row(TOP, KPI_H, [
 ])
 p.line(MX, R2, half, ROW_H, "SLA % por semana de abertura vs. meta", WEEK,
        [("SLA %", "SLA %", S1, False), ("Meta SLA %", "Meta", META, True)], pct=True, filters=MAIN_PERIOD,
-       markers=True, tooltips=[("Incidentes", "Incidentes"), ("Incidentes Fora do SLA", "Fora do SLA")])
-p.bar(MX + half + GAP, R2, half, ROW_H, "Incidentes abertos por semana", WEEK, "Incidentes", "Incidentes",
-      kind="clusteredColumnChart", labels=False, filters=MAIN_PERIOD,
+       markers=True, labels=True, tooltips=[("Incidentes", "Incidentes"), ("Incidentes Fora do SLA", "Fora do SLA")])
+p.columns_avg(MX + half + GAP, R2, half, ROW_H, "Incidentes abertos por semana (âmbar = acima da média)", WEEK,
+      "Incidentes", "Incidentes", "Média Semanal de Incidentes", "Média semanal", "Cor Coluna vs Média",
+      filters=MAIN_PERIOD,
       tooltips=[("SLA %", "SLA %"), ("MTTR Mediana (h)", "MTTR mediano (h)")])
 p.line(MX, R3, half, ROW_H, "Backlog no fim do dia", DATE, [("Backlog na Data", "Backlog", S1, False)],
-       filters=MAIN_PERIOD, tooltips=[("Aging Médio do Backlog (dias)", "Aging médio (dias)")])
+       filters=MAIN_PERIOD, labels=True, tooltips=[("Aging Médio do Backlog (dias)", "Aging médio (dias)")])
 q = (half - GAP) / 2
 p.bar(MX + half + GAP, R3, q, ROW_H, "SLA % por prioridade", PRIO, "SLA %", "SLA %", colormeasure="Cor Barra SLA",
       tooltips=[("Incidentes", "Incidentes"), ("MTTR Mediana (h)", "MTTR mediano (h)")])
@@ -683,7 +830,8 @@ def main():
             {"name": "SharedResources", "type": "SharedResources",
              "items": [{"name": "CY25SU11", "path": "BaseThemes/CY25SU11.json", "type": "BaseTheme"}]},
             {"name": "RegisteredResources", "type": "RegisteredResources",
-             "items": [{"name": "PortfolioBI.json", "path": "PortfolioBI.json", "type": "CustomTheme"}]}],
+             "items": [{"name": "PortfolioBI.json", "path": "PortfolioBI.json", "type": "CustomTheme"},
+                       {"name": LINKEDIN_IMG, "path": LINKEDIN_IMG, "type": "Image"}]}],
         "settings": {"useStylableVisualContainerHeader": True, "exportDataMode": "AllowSummarized",
                      "defaultDrillFilterOtherVisuals": True, "allowChangeFilterTypes": True,
                      "useEnhancedTooltips": True, "useDefaultAggregateDisplayName": True},
@@ -691,6 +839,7 @@ def main():
     BASE_THEME.parent.mkdir(parents=True, exist_ok=True)
     BASE_THEME.write_bytes(base_theme)
     wj(RP / "StaticResources" / "RegisteredResources" / "PortfolioBI.json", THEME)
+    (RP / "StaticResources" / "RegisteredResources" / LINKEDIN_IMG).write_text(LINKEDIN_SVG, encoding="utf-8")
     wj(DEF / "pages" / "pages.json", {
         "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/pagesMetadata/1.1.0/schema.json",
         "pageOrder": [pg.name for pg in pages], "activePageName": pages[0].name})

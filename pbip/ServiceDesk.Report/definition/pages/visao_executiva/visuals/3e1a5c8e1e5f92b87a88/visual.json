@@ -3,9 +3,9 @@
   "name": "3e1a5c8e1e5f92b87a88",
   "position": {
     "x": 160,
-    "y": 50,
+    "y": 16,
     "z": 1300,
-    "height": 38,
+    "height": 36,
     "width": 640,
     "tabOrder": 1300
   },
@@ -19,10 +19,10 @@
               {
                 "textRuns": [
                   {
-                    "value": "Incidentes ServiceNow (log real, anonimizado). Cores = status contra a meta: verde na meta, âmbar atenção, vermelho crítico. Tendências nas 13 semanas completas (29/02 a 29/05/2016).",
+                    "value": "Visão executiva",
                     "textStyle": {
-                      "fontSize": "9pt",
-                      "color": "#575555",
+                      "fontSize": "20pt",
+                      "color": "#274C77",
                       "fontFamily": "Segoe UI"
                     }
                   }

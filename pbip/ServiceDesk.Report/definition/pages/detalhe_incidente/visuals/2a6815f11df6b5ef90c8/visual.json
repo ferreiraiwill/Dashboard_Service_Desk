@@ -2,7 +2,7 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "2a6815f11df6b5ef90c8",
   "position": {
-    "x": 529.33,
+    "x": 344.67,
     "y": 88,
     "z": 1500,
     "height": 92,
@@ -23,12 +23,12 @@
                       "Entity": "_Medidas"
                     }
                   },
-                  "Property": "Status SLA do Incidente"
+                  "Property": "Grupo Final do Incidente"
                 }
               },
-              "queryRef": "_Medidas.Status SLA do Incidente",
-              "nativeQueryRef": "Status SLA do Incidente",
-              "displayName": "Resultado do SLA"
+              "queryRef": "_Medidas.Grupo Final do Incidente",
+              "nativeQueryRef": "Grupo Final do Incidente",
+              "displayName": "Grupo final"
             }
           ]
         }
@@ -77,13 +77,8 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "_Medidas"
-                        }
-                      },
-                      "Property": "Cor Texto SLA Incidente"
+                    "Literal": {
+                      "Value": "'#252423'"
                     }
                   }
                 }

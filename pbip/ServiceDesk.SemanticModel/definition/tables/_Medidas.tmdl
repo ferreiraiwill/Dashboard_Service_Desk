@@ -539,6 +539,21 @@ table _Medidas
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Média de incidentes por semana entre as semanas visíveis no visual (mesma conta da linha média do gráfico).
+	measure 'Média Semanal de Incidentes' =
+			AVERAGEX ( ALLSELECTED ( dim_date[week_start] ), [Incidentes] )
+		formatString: #,0
+		displayFolder: 1. Volume
+		lineageTag: 3c8e1f52-9a4d-4b7e-8c21-6d5f0e9b7a13
+
+	/// Coluna semanal: âmbar quando o volume fica acima da média do período (pressão de demanda), azul-marinho caso contrário.
+	measure 'Cor Coluna vs Média' =
+			VAR _Inc = [Incidentes]
+			RETURN
+			    IF ( NOT ISBLANK ( _Inc ), IF ( _Inc > [Média Semanal de Incidentes], "#FBB315", "#274C77" ) )
+		displayFolder: 8. Rótulos e cores
+		lineageTag: 9b2d4c6e-1f3a-4e5b-8d7c-0a1b2c3d4e5f
+
 	partition _Medidas = m
 		mode: import
 		source =

@@ -1,17 +1,17 @@
 # Medidas DAX
 
-> Gerado por `tools/gerar_doc_medidas.py` a partir do TMDL. 70 medidas, todas com descrição e pasta de exibição (tabela `_Medidas`).
+> Gerado por `tools/gerar_doc_medidas.py` a partir do TMDL. 72 medidas, todas com descrição e pasta de exibição (tabela `_Medidas`).
 
 | Pasta | Medidas |
 |---|---:|
-| 1. Volume | 3 |
+| 1. Volume | 4 |
 | 2. SLA | 5 |
 | 3. Tempo de resolução | 5 |
 | 4. Backlog | 4 |
 | 5. Retrabalho e ping-pong | 8 |
 | 6. Base de conhecimento | 6 |
 | 7. Fluxo do incidente | 6 |
-| 8. Rótulos e cores | 30 |
+| 8. Rótulos e cores | 31 |
 | 9. Metas (premissas) | 3 |
 
 ## 1. Volume
@@ -51,6 +51,16 @@ CALCULATE (
     [Incidentes],
     USERELATIONSHIP ( fact_incident[closed_date], dim_date[date] )
 )
+```
+
+### Média Semanal de Incidentes
+
+Média de incidentes por semana entre as semanas visíveis no visual (mesma conta da linha média do gráfico).
+
+Formato: `#,0`
+
+```dax
+AVERAGEX ( ALLSELECTED ( dim_date[week_start] ), [Incidentes] )
 ```
 
 
@@ -763,6 +773,16 @@ Cor do texto Dentro/Fora do SLA em linhas de incidente.
 VAR _S = [SLA %]
 RETURN
     IF ( NOT ISBLANK ( _S ), IF ( _S >= 1, "#006C10", "#C42B2B" ) )
+```
+
+### Cor Coluna vs Média
+
+Coluna semanal: âmbar quando o volume fica acima da média do período (pressão de demanda), azul-marinho caso contrário.
+
+```dax
+VAR _Inc = [Incidentes]
+RETURN
+    IF ( NOT ISBLANK ( _Inc ), IF ( _Inc > [Média Semanal de Incidentes], "#FBB315", "#274C77" ) )
 ```
 
 

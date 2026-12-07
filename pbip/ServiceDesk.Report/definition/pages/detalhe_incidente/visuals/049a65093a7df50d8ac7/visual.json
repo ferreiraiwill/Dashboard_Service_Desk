@@ -2,7 +2,7 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "049a65093a7df50d8ac7",
   "position": {
-    "x": 714.0,
+    "x": 529.33,
     "y": 88,
     "z": 1600,
     "height": 92,
@@ -23,12 +23,12 @@
                       "Entity": "_Medidas"
                     }
                   },
-                  "Property": "MTTR (h)"
+                  "Property": "Status SLA do Incidente"
                 }
               },
-              "queryRef": "_Medidas.MTTR (h)",
-              "nativeQueryRef": "MTTR (h)",
-              "displayName": "Horas até resolver"
+              "queryRef": "_Medidas.Status SLA do Incidente",
+              "nativeQueryRef": "Status SLA do Incidente",
+              "displayName": "Resultado do SLA"
             }
           ]
         }
@@ -83,7 +83,7 @@
                           "Entity": "_Medidas"
                         }
                       },
-                      "Property": "Cor Texto MTTR"
+                      "Property": "Cor Texto SLA Incidente"
                     }
                   }
                 }

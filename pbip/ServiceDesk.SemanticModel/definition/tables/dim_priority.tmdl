@@ -22,6 +22,16 @@ table dim_priority
 
 		annotation SummarizationSetBy = User
 
+	/// Prioridade sem o número (rótulo curto para botões); ordenada por priority_order.
+	column prioridade_nome
+		dataType: string
+		lineageTag: 7d1f3e2a-5b6c-4d8e-9f01-2a3b4c5d6e7f
+		summarizeBy: none
+		sourceColumn: prioridade_nome
+		sortByColumn: priority_order
+
+		annotation SummarizationSetBy = User
+
 	/// Impacto.
 	column impacto
 		dataType: string
@@ -54,8 +64,8 @@ table dim_priority
 		source =
 				let
 				    Fonte = Parquet.Document ( File.Contents ( PastaDados & "dim_priority.parquet" ) ),
-				    Colunas = Table.SelectColumns ( Fonte, {"priority_key", "prioridade", "impacto", "urgencia", "priority_order"} ),
-				    Tipos = Table.TransformColumnTypes ( Colunas, {{"priority_key", Int64.Type}, {"prioridade", type text}, {"impacto", type text}, {"urgencia", type text}, {"priority_order", Int64.Type}} )
+				    Colunas = Table.SelectColumns ( Fonte, {"priority_key", "prioridade", "prioridade_nome", "impacto", "urgencia", "priority_order"} ),
+				    Tipos = Table.TransformColumnTypes ( Colunas, {{"priority_key", Int64.Type}, {"prioridade", type text}, {"prioridade_nome", type text}, {"impacto", type text}, {"urgencia", type text}, {"priority_order", Int64.Type}} )
 				in
 				    Tipos
 

@@ -3,7 +3,7 @@
   "name": "a61d5b9d1e2a8e72525e",
   "position": {
     "x": 160,
-    "y": 454.0,
+    "y": 192,
     "z": 2000,
     "height": 250.0,
     "width": 542.0,
@@ -20,90 +20,75 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "fact_incident"
+                      "Entity": "dim_group_origem"
                     }
                   },
-                  "Property": "incident_number"
+                  "Property": "grupo_origem"
                 }
               },
-              "queryRef": "fact_incident.incident_number",
-              "nativeQueryRef": "incident_number",
-              "displayName": "Incidente"
+              "queryRef": "dim_group_origem.grupo_origem",
+              "nativeQueryRef": "grupo_origem",
+              "displayName": "Origem"
             },
             {
               "field": {
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "dim_priority"
+                      "Entity": "dim_group_destino"
                     }
                   },
-                  "Property": "prioridade"
+                  "Property": "grupo_destino"
                 }
               },
-              "queryRef": "dim_priority.prioridade",
-              "nativeQueryRef": "prioridade",
-              "displayName": "Prioridade"
+              "queryRef": "dim_group_destino.grupo_destino",
+              "nativeQueryRef": "grupo_destino",
+              "displayName": "Destino"
             },
             {
               "field": {
-                "Column": {
+                "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "dim_group"
+                      "Entity": "_Medidas"
                     }
                   },
-                  "Property": "group_name"
+                  "Property": "Trocas de Grupo"
                 }
               },
-              "queryRef": "dim_group.group_name",
-              "nativeQueryRef": "group_name",
-              "displayName": "Grupo final"
+              "queryRef": "_Medidas.Trocas de Grupo",
+              "nativeQueryRef": "Trocas de Grupo",
+              "displayName": "Trocas"
             },
             {
               "field": {
-                "Column": {
+                "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "fact_incident"
+                      "Entity": "_Medidas"
                     }
                   },
-                  "Property": "reassignment_count"
+                  "Property": "SLA % dos Incidentes com Troca"
                 }
               },
-              "queryRef": "fact_incident.reassignment_count",
-              "nativeQueryRef": "reassignment_count",
-              "displayName": "Reatrib."
+              "queryRef": "_Medidas.SLA % dos Incidentes com Troca",
+              "nativeQueryRef": "SLA % dos Incidentes com Troca",
+              "displayName": "SLA %"
             },
             {
               "field": {
-                "Column": {
+                "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "fact_incident"
+                      "Entity": "_Medidas"
                     }
                   },
-                  "Property": "resolution_hours"
+                  "Property": "MTTR Mediana dos Incidentes com Troca (h)"
                 }
               },
-              "queryRef": "fact_incident.resolution_hours",
-              "nativeQueryRef": "resolution_hours",
-              "displayName": "Horas até resolver"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "fact_incident"
-                    }
-                  },
-                  "Property": "status_sla"
-                }
-              },
-              "queryRef": "fact_incident.status_sla",
-              "nativeQueryRef": "status_sla",
-              "displayName": "SLA"
+              "queryRef": "_Medidas.MTTR Mediana dos Incidentes com Troca (h)",
+              "nativeQueryRef": "MTTR Mediana dos Incidentes com Troca (h)",
+              "displayName": "MTTR med. (h)"
             }
           ]
         }
@@ -112,13 +97,13 @@
         "sort": [
           {
             "field": {
-              "Column": {
+              "Measure": {
                 "Expression": {
                   "SourceRef": {
-                    "Entity": "fact_incident"
+                    "Entity": "_Medidas"
                   }
                 },
-                "Property": "reassignment_count"
+                "Property": "Trocas de Grupo"
               }
             },
             "direction": "Descending"
@@ -304,7 +289,7 @@
         },
         {
           "properties": {
-            "fontColor": {
+            "backColor": {
               "solid": {
                 "color": {
                   "expr": {
@@ -314,7 +299,7 @@
                           "Entity": "_Medidas"
                         }
                       },
-                      "Property": "Cor Texto SLA Incidente"
+                      "Property": "Cor Fundo SLA Troca"
                     }
                   }
                 }
@@ -329,7 +314,37 @@
                 }
               }
             ],
-            "metadata": "fact_incident.status_sla"
+            "metadata": "_Medidas.SLA % dos Incidentes com Troca"
+          }
+        },
+        {
+          "properties": {
+            "backColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "_Medidas"
+                        }
+                      },
+                      "Property": "Cor Fundo MTTR Troca"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "dataViewWildcard": {
+                  "matchingOption": 1
+                }
+              }
+            ],
+            "metadata": "_Medidas.MTTR Mediana dos Incidentes com Troca (h)"
           }
         }
       ],
@@ -387,7 +402,7 @@
             }
           },
           "selector": {
-            "metadata": "fact_incident.reassignment_count"
+            "metadata": "_Medidas.Trocas de Grupo"
           }
         }
       ],
@@ -507,7 +522,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Incidentes com mais reatribuições'"
+                  "Value": "'Pares de grupos com mais trocas'"
                 }
               }
             },
