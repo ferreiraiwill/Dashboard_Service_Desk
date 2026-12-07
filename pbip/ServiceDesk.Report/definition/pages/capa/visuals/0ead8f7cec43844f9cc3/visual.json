@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "0ead8f7cec43844f9cc3",
   "position": {
-    "x": 80,
-    "y": 326,
+    "x": 120.0,
+    "y": 417.0,
     "z": 400,
-    "height": 70,
-    "width": 540,
+    "height": 60.0,
+    "width": 840.0,
     "tabOrder": 400
   },
   "visual": {
@@ -19,10 +19,10 @@
               {
                 "textRuns": [
                   {
-                    "value": "Log real e anonimizado de uma instância ServiceNow: 141.712 atualizações de 24.918 incidentes. Python + DuckDB → modelo estrela → Power BI, com 53 testes de qualidade e formatação condicional para decisão.",
+                    "value": "Onde o SLA quebra, e por quê?",
                     "textStyle": {
-                      "fontSize": "11pt",
-                      "color": "#E6F0F6",
+                      "fontSize": "33pt",
+                      "color": "#F3DE8A",
                       "fontFamily": "Segoe UI"
                     }
                   }

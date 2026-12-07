@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "43c9eaf39f8559410e3d",
   "position": {
-    "x": 160,
-    "y": 50,
+    "x": 97.2,
+    "y": 991.39,
     "z": 1400,
-    "height": 38,
-    "width": 640,
+    "height": 30.22,
+    "width": 135.0,
     "tabOrder": 1400
   },
   "visual": {
@@ -19,11 +19,11 @@
               {
                 "textRuns": [
                   {
-                    "value": "Âmbar = estados de espera (Aguardando…). 'Resolvido' e 'Fechado' ficam de fora: são a espera pelo fechamento automático (~5 dias), não atendimento.",
+                    "value": "Wilson Ferreira",
                     "textStyle": {
-                      "fontSize": "9pt",
-                      "color": "#575555",
-                      "fontFamily": "Segoe UI"
+                      "fontSize": "12.8pt",
+                      "color": "#274C77",
+                      "fontFamily": "Segoe UI Semibold"
                     }
                   }
                 ]

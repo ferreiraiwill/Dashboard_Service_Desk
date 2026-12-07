@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "98c2b60eae3bc157a74a",
   "position": {
-    "x": 160,
-    "y": 454.0,
+    "x": 240.0,
+    "y": 288.0,
     "z": 3000,
-    "height": 250.0,
-    "width": 542.0,
+    "height": 375.0,
+    "width": 813.0,
     "tabOrder": 3000
   },
   "visual": {
@@ -23,11 +23,11 @@
                       "Entity": "dim_date"
                     }
                   },
-                  "Property": "date"
+                  "Property": "week_start"
                 }
               },
-              "queryRef": "dim_date.date",
-              "nativeQueryRef": "date",
+              "queryRef": "dim_date.week_start",
+              "nativeQueryRef": "week_start",
               "active": true
             }
           ]
@@ -42,12 +42,27 @@
                       "Entity": "_Medidas"
                     }
                   },
-                  "Property": "Backlog na Data"
+                  "Property": "SLA %"
                 }
               },
-              "queryRef": "_Medidas.Backlog na Data",
-              "nativeQueryRef": "Backlog na Data",
-              "displayName": "Backlog"
+              "queryRef": "_Medidas.SLA %",
+              "nativeQueryRef": "SLA %",
+              "displayName": "SLA %"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Meta SLA %"
+                }
+              },
+              "queryRef": "_Medidas.Meta SLA %",
+              "nativeQueryRef": "Meta SLA %",
+              "displayName": "Meta"
             }
           ]
         },
@@ -61,12 +76,27 @@
                       "Entity": "_Medidas"
                     }
                   },
-                  "Property": "Aging Médio do Backlog (dias)"
+                  "Property": "Incidentes"
                 }
               },
-              "queryRef": "_Medidas.Aging Médio do Backlog (dias)",
-              "nativeQueryRef": "Aging Médio do Backlog (dias)",
-              "displayName": "Aging médio (dias)"
+              "queryRef": "_Medidas.Incidentes",
+              "nativeQueryRef": "Incidentes",
+              "displayName": "Incidentes"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Incidentes Fora do SLA"
+                }
+              },
+              "queryRef": "_Medidas.Incidentes Fora do SLA",
+              "nativeQueryRef": "Incidentes Fora do SLA",
+              "displayName": "Fora do SLA"
             }
           ]
         }
@@ -81,7 +111,7 @@
                     "Entity": "dim_date"
                   }
                 },
-                "Property": "date"
+                "Property": "week_start"
               }
             },
             "direction": "Ascending"
@@ -114,7 +144,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "9D"
+                  "Value": "13.5D"
                 }
               }
             },
@@ -184,7 +214,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "9D"
+                  "Value": "13.5D"
                 }
               }
             },
@@ -216,7 +246,7 @@
             "gridlineThickness": {
               "expr": {
                 "Literal": {
-                  "Value": "1D"
+                  "Value": "1.5D"
                 }
               }
             },
@@ -224,6 +254,13 @@
               "expr": {
                 "Literal": {
                   "Value": "0D"
+                }
+              }
+            },
+            "end": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
                 }
               }
             }
@@ -236,7 +273,7 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "true"
                 }
               }
             },
@@ -261,7 +298,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "9D"
+                  "Value": "13.5D"
                 }
               }
             }
@@ -284,7 +321,25 @@
             }
           },
           "selector": {
-            "metadata": "_Medidas.Backlog na Data"
+            "metadata": "_Medidas.SLA %"
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#8A8A8A'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Medidas.Meta SLA %"
           }
         }
       ],
@@ -294,21 +349,21 @@
             "strokeWidth": {
               "expr": {
                 "Literal": {
-                  "Value": "2D"
+                  "Value": "3D"
                 }
               }
             },
             "showMarker": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "true"
                 }
               }
             },
             "markerSize": {
               "expr": {
                 "Literal": {
-                  "Value": "4D"
+                  "Value": "6D"
                 }
               }
             }
@@ -326,13 +381,34 @@
             "showMarker": {
               "expr": {
                 "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Medidas.SLA %"
+          }
+        },
+        {
+          "properties": {
+            "lineStyle": {
+              "expr": {
+                "Literal": {
+                  "Value": "'dashed'"
+                }
+              }
+            },
+            "showMarker": {
+              "expr": {
+                "Literal": {
                   "Value": "false"
                 }
               }
             }
           },
           "selector": {
-            "metadata": "_Medidas.Backlog na Data"
+            "metadata": "_Medidas.Meta SLA %"
           }
         }
       ],
@@ -360,7 +436,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "8D"
+                  "Value": "12D"
                 }
               }
             },
@@ -403,6 +479,20 @@
                 }
               }
             }
+          }
+        },
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Medidas.Meta SLA %"
           }
         }
       ]
@@ -463,7 +553,7 @@
             "radius": {
               "expr": {
                 "Literal": {
-                  "Value": "14D"
+                  "Value": "21D"
                 }
               }
             }
@@ -509,7 +599,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Backlog no fim do dia'"
+                  "Value": "'SLA % por semana de abertura vs. meta'"
                 }
               }
             },
@@ -527,7 +617,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "11D"
+                  "Value": "16.5D"
                 }
               }
             },
@@ -547,28 +637,28 @@
             "top": {
               "expr": {
                 "Literal": {
-                  "Value": "8D"
+                  "Value": "12D"
                 }
               }
             },
             "bottom": {
               "expr": {
                 "Literal": {
-                  "Value": "8D"
+                  "Value": "12D"
                 }
               }
             },
             "left": {
               "expr": {
                 "Literal": {
-                  "Value": "12D"
+                  "Value": "18D"
                 }
               }
             },
             "right": {
               "expr": {
                 "Literal": {
-                  "Value": "12D"
+                  "Value": "18D"
                 }
               }
             }

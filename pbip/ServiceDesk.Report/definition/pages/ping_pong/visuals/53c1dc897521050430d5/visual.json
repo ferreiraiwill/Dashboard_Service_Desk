@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "53c1dc897521050430d5",
   "position": {
-    "x": 912.67,
-    "y": 152,
+    "x": 794.0,
+    "y": 132.0,
     "z": 1900,
-    "height": 20,
-    "width": 333.33,
+    "height": 138.0,
+    "width": 536.0,
     "tabOrder": 1900
   },
   "visual": {
@@ -23,12 +23,12 @@
                       "Entity": "_Medidas"
                     }
                   },
-                  "Property": "Subtítulo Reatribuição"
+                  "Property": "% com Reatribuição"
                 }
               },
-              "queryRef": "_Medidas.Subtítulo Reatribuição",
-              "nativeQueryRef": "Subtítulo Reatribuição",
-              "displayName": "Subtítulo Reatribuição"
+              "queryRef": "_Medidas.% com Reatribuição",
+              "nativeQueryRef": "% com Reatribuição",
+              "displayName": "Incidentes com reatribuição"
             }
           ]
         }
@@ -41,14 +41,14 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "9D"
+                  "Value": "33D"
                 }
               }
             },
             "fontFamily": {
               "expr": {
                 "Literal": {
-                  "Value": "'Segoe UI'"
+                  "Value": "'Segoe UI Semibold'"
                 }
               }
             },
@@ -77,13 +77,8 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "_Medidas"
-                        }
-                      },
-                      "Property": "Cor Texto Reatribuição"
+                    "Literal": {
+                      "Value": "'#252423'"
                     }
                   }
                 }
@@ -101,7 +96,7 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "true"
                 }
               }
             },
@@ -115,7 +110,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "9.5D"
+                  "Value": "14.2D"
                 }
               }
             },
@@ -270,7 +265,25 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#F4F4F6'"
+                    }
+                  }
+                }
+              }
+            },
+            "transparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
                 }
               }
             }
@@ -283,7 +296,25 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#F4F4F6'"
+                    }
+                  }
+                }
+              }
+            },
+            "radius": {
+              "expr": {
+                "Literal": {
+                  "Value": "21D"
                 }
               }
             }
@@ -335,28 +366,28 @@
             "top": {
               "expr": {
                 "Literal": {
-                  "Value": "0D"
+                  "Value": "12D"
                 }
               }
             },
             "bottom": {
               "expr": {
                 "Literal": {
-                  "Value": "0D"
+                  "Value": "39D"
                 }
               }
             },
             "left": {
               "expr": {
                 "Literal": {
-                  "Value": "0D"
+                  "Value": "15D"
                 }
               }
             },
             "right": {
               "expr": {
                 "Literal": {
-                  "Value": "0D"
+                  "Value": "9D"
                 }
               }
             }

@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "6f336756f7c7dedfa8ec",
   "position": {
-    "x": 66.0,
-    "y": 652,
+    "x": 33.0,
+    "y": 984.0,
     "z": 1200,
-    "height": 34,
-    "width": 34,
+    "height": 39.0,
+    "width": 39.0,
     "tabOrder": 1200
   },
   "visual": {
@@ -168,7 +168,7 @@
             "tooltip": {
               "expr": {
                 "Literal": {
-                  "Value": "'Wilson Ferreira no LinkedIn'"
+                  "Value": "'Abrir o perfil no LinkedIn'"
                 }
               }
             },

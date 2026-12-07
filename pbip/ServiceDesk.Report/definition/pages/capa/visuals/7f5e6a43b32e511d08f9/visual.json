@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "7f5e6a43b32e511d08f9",
   "position": {
-    "x": 80,
-    "y": 278,
+    "x": 120.0,
+    "y": 195.0,
     "z": 300,
-    "height": 40,
-    "width": 560,
+    "height": 225.0,
+    "width": 900.0,
     "tabOrder": 300
   },
   "visual": {
@@ -19,11 +19,23 @@
               {
                 "textRuns": [
                   {
-                    "value": "Onde o SLA quebra, e por quê?",
+                    "value": "Operação de",
                     "textStyle": {
-                      "fontSize": "22pt",
-                      "color": "#F3DE8A",
-                      "fontFamily": "Segoe UI"
+                      "fontSize": "57pt",
+                      "color": "#FFFFFF",
+                      "fontFamily": "Segoe UI Semibold"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Service Desk",
+                    "textStyle": {
+                      "fontSize": "57pt",
+                      "color": "#FFFFFF",
+                      "fontFamily": "Segoe UI Semibold"
                     }
                   }
                 ]

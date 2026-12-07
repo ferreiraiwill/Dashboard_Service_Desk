@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "e5dd78d8e49cc3dbd8e7",
   "position": {
-    "x": 714.0,
-    "y": 454.0,
+    "x": 240.0,
+    "y": 288.0,
     "z": 2100,
-    "height": 250.0,
-    "width": 542.0,
+    "height": 768.0,
+    "width": 813.0,
     "tabOrder": 2100
   },
   "visual": {
@@ -20,14 +20,14 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "fact_incident"
+                      "Entity": "dim_state"
                     }
                   },
-                  "Property": "passou_por_espera"
+                  "Property": "estado"
                 }
               },
-              "queryRef": "fact_incident.passou_por_espera",
-              "nativeQueryRef": "passou_por_espera",
+              "queryRef": "dim_state.estado",
+              "nativeQueryRef": "estado",
               "active": true
             }
           ]
@@ -42,12 +42,12 @@
                       "Entity": "_Medidas"
                     }
                   },
-                  "Property": "MTTR Mediana (h)"
+                  "Property": "Horas Médias por Incidente no Estado"
                 }
               },
-              "queryRef": "_Medidas.MTTR Mediana (h)",
-              "nativeQueryRef": "MTTR Mediana (h)",
-              "displayName": "MTTR mediano (h)"
+              "queryRef": "_Medidas.Horas Médias por Incidente no Estado",
+              "nativeQueryRef": "Horas Médias por Incidente no Estado",
+              "displayName": "Horas médias"
             }
           ]
         },
@@ -61,12 +61,27 @@
                       "Entity": "_Medidas"
                     }
                   },
-                  "Property": "Incidentes"
+                  "Property": "Incidentes no Estado"
                 }
               },
-              "queryRef": "_Medidas.Incidentes",
-              "nativeQueryRef": "Incidentes",
-              "displayName": "Incidentes"
+              "queryRef": "_Medidas.Incidentes no Estado",
+              "nativeQueryRef": "Incidentes no Estado",
+              "displayName": "Incidentes no estado"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Horas Medianas por Passagem"
+                }
+              },
+              "queryRef": "_Medidas.Horas Medianas por Passagem",
+              "nativeQueryRef": "Horas Medianas por Passagem",
+              "displayName": "Mediana por passagem (h)"
             }
           ]
         }
@@ -78,10 +93,10 @@
               "Column": {
                 "Expression": {
                   "SourceRef": {
-                    "Entity": "fact_incident"
+                    "Entity": "dim_state"
                   }
                 },
-                "Property": "passou_por_espera"
+                "Property": "estado"
               }
             },
             "direction": "Ascending"
@@ -114,7 +129,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "9D"
+                  "Value": "13.5D"
                 }
               }
             },
@@ -184,7 +199,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "9D"
+                  "Value": "13.5D"
                 }
               }
             },
@@ -216,7 +231,7 @@
             "gridlineThickness": {
               "expr": {
                 "Literal": {
-                  "Value": "1D"
+                  "Value": "1.5D"
                 }
               }
             },
@@ -271,7 +286,7 @@
                           "Entity": "_Medidas"
                         }
                       },
-                      "Property": "Cor Barra MTTR"
+                      "Property": "Cor Barra Estado"
                     }
                   }
                 }
@@ -313,7 +328,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "9D"
+                  "Value": "13.5D"
                 }
               }
             },
@@ -398,7 +413,7 @@
             "radius": {
               "expr": {
                 "Literal": {
-                  "Value": "14D"
+                  "Value": "21D"
                 }
               }
             }
@@ -444,7 +459,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'MTTR mediano (h) com e sem espera (meta ≤ 24 h)'"
+                  "Value": "'Horas médias por incidente em cada estado (antes da resolução)'"
                 }
               }
             },
@@ -462,7 +477,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "11D"
+                  "Value": "16.5D"
                 }
               }
             },
@@ -482,28 +497,28 @@
             "top": {
               "expr": {
                 "Literal": {
-                  "Value": "8D"
+                  "Value": "12D"
                 }
               }
             },
             "bottom": {
               "expr": {
                 "Literal": {
-                  "Value": "8D"
+                  "Value": "12D"
                 }
               }
             },
             "left": {
               "expr": {
                 "Literal": {
-                  "Value": "12D"
+                  "Value": "18D"
                 }
               }
             },
             "right": {
               "expr": {
                 "Literal": {
-                  "Value": "12D"
+                  "Value": "18D"
                 }
               }
             }
@@ -512,5 +527,70 @@
       ]
     },
     "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "50e9412ab688a3f5eff5",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "dim_state"
+              }
+            },
+            "Property": "fase"
+          }
+        },
+        "type": "Categorical",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "x",
+              "Entity": "dim_state",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "In": {
+                  "Expressions": [
+                    {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Source": "x"
+                          }
+                        },
+                        "Property": "fase"
+                      }
+                    }
+                  ],
+                  "Values": [
+                    [
+                      {
+                        "Literal": {
+                          "Value": "'Aberto'"
+                        }
+                      }
+                    ],
+                    [
+                      {
+                        "Literal": {
+                          "Value": "'Em espera'"
+                        }
+                      }
+                    ]
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "howCreated": "User"
+      }
+    ]
   }
 }

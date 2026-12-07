@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "7d8152bbbf527fee4977",
   "position": {
-    "x": 736,
-    "y": 116,
+    "x": 208.2,
+    "y": 930.9,
     "z": 1000,
-    "height": 28,
-    "width": 440,
+    "height": 40.2,
+    "width": 450.0,
     "tabOrder": 1000
   },
   "visual": {
@@ -19,10 +19,10 @@
               {
                 "textRuns": [
                   {
-                    "value": "O período em números",
+                    "value": "Wilson Ferreira",
                     "textStyle": {
-                      "fontSize": "13pt",
-                      "color": "#274C77",
+                      "fontSize": "18pt",
+                      "color": "#FFFFFF",
                       "fontFamily": "Segoe UI Semibold"
                     }
                   }

@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "466e5c01ee6b4f8042ca",
   "position": {
-    "x": 1083.33,
-    "y": 88,
+    "x": 1071.0,
+    "y": 132.0,
     "z": 1900,
-    "height": 92,
-    "width": 172.67,
+    "height": 138.0,
+    "width": 259.0,
     "tabOrder": 1900
   },
   "visual": {
@@ -23,12 +23,12 @@
                       "Entity": "_Medidas"
                     }
                   },
-                  "Property": "Trocas de Grupo"
+                  "Property": "MTTR (h)"
                 }
               },
-              "queryRef": "_Medidas.Trocas de Grupo",
-              "nativeQueryRef": "Trocas de Grupo",
-              "displayName": "Trocas de grupo"
+              "queryRef": "_Medidas.MTTR (h)",
+              "nativeQueryRef": "MTTR (h)",
+              "displayName": "Horas até resolver"
             }
           ]
         }
@@ -41,7 +41,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "15D"
+                  "Value": "22.5D"
                 }
               }
             },
@@ -77,8 +77,13 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Literal": {
-                      "Value": "'#252423'"
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "_Medidas"
+                        }
+                      },
+                      "Property": "Cor Texto MTTR"
                     }
                   }
                 }
@@ -110,7 +115,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "9.5D"
+                  "Value": "14.2D"
                 }
               }
             },
@@ -314,7 +319,7 @@
             "radius": {
               "expr": {
                 "Literal": {
-                  "Value": "14D"
+                  "Value": "21D"
                 }
               }
             }
@@ -366,28 +371,28 @@
             "top": {
               "expr": {
                 "Literal": {
-                  "Value": "8D"
+                  "Value": "12D"
                 }
               }
             },
             "bottom": {
               "expr": {
                 "Literal": {
-                  "Value": "26D"
+                  "Value": "39D"
                 }
               }
             },
             "left": {
               "expr": {
                 "Literal": {
-                  "Value": "10D"
+                  "Value": "15D"
                 }
               }
             },
             "right": {
               "expr": {
                 "Literal": {
-                  "Value": "6D"
+                  "Value": "9D"
                 }
               }
             }

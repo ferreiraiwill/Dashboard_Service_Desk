@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "9219eeea52ed8c07d4c2",
   "position": {
-    "x": 976.0,
-    "y": 408,
+    "x": 1125.0,
+    "y": 612.0,
     "z": 1800,
-    "height": 20,
-    "width": 190.0,
+    "height": 30.0,
+    "width": 285.0,
     "tabOrder": 1800
   },
   "visual": {
@@ -23,12 +23,12 @@
                       "Entity": "_Medidas"
                     }
                   },
-                  "Property": "Subtítulo Reatribuição"
+                  "Property": "Subtítulo MTTR"
                 }
               },
-              "queryRef": "_Medidas.Subtítulo Reatribuição",
-              "nativeQueryRef": "Subtítulo Reatribuição",
-              "displayName": "Subtítulo Reatribuição"
+              "queryRef": "_Medidas.Subtítulo MTTR",
+              "nativeQueryRef": "Subtítulo MTTR",
+              "displayName": "Subtítulo MTTR"
             }
           ]
         }
@@ -41,7 +41,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "9D"
+                  "Value": "13.5D"
                 }
               }
             },
@@ -83,7 +83,7 @@
                           "Entity": "_Medidas"
                         }
                       },
-                      "Property": "Cor Texto Reatribuição"
+                      "Property": "Cor Texto MTTR"
                     }
                   }
                 }
@@ -115,7 +115,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "9.5D"
+                  "Value": "14.2D"
                 }
               }
             },

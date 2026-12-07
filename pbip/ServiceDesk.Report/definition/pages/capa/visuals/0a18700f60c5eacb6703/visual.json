@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "0a18700f60c5eacb6703",
   "position": {
-    "x": 962.0,
-    "y": 304,
+    "x": 1104.0,
+    "y": 456.0,
     "z": 1700,
-    "height": 132,
-    "width": 214.0,
+    "height": 198.0,
+    "width": 321.0,
     "tabOrder": 1700
   },
   "visual": {
@@ -23,12 +23,12 @@
                       "Entity": "_Medidas"
                     }
                   },
-                  "Property": "Reatribuição Média"
+                  "Property": "MTTR Mediana (h)"
                 }
               },
-              "queryRef": "_Medidas.Reatribuição Média",
-              "nativeQueryRef": "Reatribuição Média",
-              "displayName": "Reatribuição média"
+              "queryRef": "_Medidas.MTTR Mediana (h)",
+              "nativeQueryRef": "MTTR Mediana (h)",
+              "displayName": "MTTR mediano (h)"
             }
           ]
         }
@@ -41,7 +41,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "28D"
+                  "Value": "42D"
                 }
               }
             },
@@ -83,7 +83,7 @@
                           "Entity": "_Medidas"
                         }
                       },
-                      "Property": "Cor Texto Reatribuição"
+                      "Property": "Cor Texto MTTR"
                     }
                   }
                 }
@@ -115,7 +115,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "9.5D"
+                  "Value": "14.2D"
                 }
               }
             },
@@ -319,7 +319,7 @@
             "radius": {
               "expr": {
                 "Literal": {
-                  "Value": "14D"
+                  "Value": "21D"
                 }
               }
             }
@@ -371,28 +371,28 @@
             "top": {
               "expr": {
                 "Literal": {
-                  "Value": "8D"
+                  "Value": "12D"
                 }
               }
             },
             "bottom": {
               "expr": {
                 "Literal": {
-                  "Value": "26D"
+                  "Value": "39D"
                 }
               }
             },
             "left": {
               "expr": {
                 "Literal": {
-                  "Value": "10D"
+                  "Value": "15D"
                 }
               }
             },
             "right": {
               "expr": {
                 "Literal": {
-                  "Value": "6D"
+                  "Value": "9D"
                 }
               }
             }

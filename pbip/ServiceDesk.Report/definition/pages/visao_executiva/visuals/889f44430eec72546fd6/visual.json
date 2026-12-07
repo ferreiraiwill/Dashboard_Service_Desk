@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "889f44430eec72546fd6",
   "position": {
-    "x": 898.67,
-    "y": 88,
+    "x": 1071.0,
+    "y": 132.0,
     "z": 2400,
-    "height": 92,
-    "width": 172.67,
+    "height": 138.0,
+    "width": 259.0,
     "tabOrder": 2400
   },
   "visual": {
@@ -23,12 +23,12 @@
                       "Entity": "_Medidas"
                     }
                   },
-                  "Property": "Taxa de Reabertura %"
+                  "Property": "Backlog Médio Diário"
                 }
               },
-              "queryRef": "_Medidas.Taxa de Reabertura %",
-              "nativeQueryRef": "Taxa de Reabertura %",
-              "displayName": "Taxa de reabertura"
+              "queryRef": "_Medidas.Backlog Médio Diário",
+              "nativeQueryRef": "Backlog Médio Diário",
+              "displayName": "Backlog médio/dia"
             }
           ]
         }
@@ -41,7 +41,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "22D"
+                  "Value": "33D"
                 }
               }
             },
@@ -77,13 +77,8 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "_Medidas"
-                        }
-                      },
-                      "Property": "Cor Texto Reabertura"
+                    "Literal": {
+                      "Value": "'#252423'"
                     }
                   }
                 }
@@ -115,7 +110,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "9.5D"
+                  "Value": "14.2D"
                 }
               }
             },
@@ -319,7 +314,7 @@
             "radius": {
               "expr": {
                 "Literal": {
-                  "Value": "14D"
+                  "Value": "21D"
                 }
               }
             }
@@ -371,28 +366,28 @@
             "top": {
               "expr": {
                 "Literal": {
-                  "Value": "8D"
+                  "Value": "12D"
                 }
               }
             },
             "bottom": {
               "expr": {
                 "Literal": {
-                  "Value": "26D"
+                  "Value": "39D"
                 }
               }
             },
             "left": {
               "expr": {
                 "Literal": {
-                  "Value": "10D"
+                  "Value": "15D"
                 }
               }
             },
             "right": {
               "expr": {
                 "Literal": {
-                  "Value": "6D"
+                  "Value": "9D"
                 }
               }
             }

@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "133bda7f152a4baa9df7",
   "position": {
-    "x": 712,
-    "y": 96,
+    "x": 190.2,
+    "y": 921.0,
     "z": 900,
-    "height": 500,
-    "width": 488,
+    "height": 54.0,
+    "width": 1.8,
     "tabOrder": 900
   },
   "visual": {
@@ -84,7 +84,7 @@
             "radius": {
               "expr": {
                 "Literal": {
-                  "Value": "18D"
+                  "Value": "0D"
                 }
               }
             }

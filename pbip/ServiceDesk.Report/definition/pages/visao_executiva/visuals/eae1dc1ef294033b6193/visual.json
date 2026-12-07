@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "eae1dc1ef294033b6193",
   "position": {
-    "x": 912.67,
-    "y": 152,
+    "x": 1092.0,
+    "y": 228.0,
     "z": 2500,
-    "height": 20,
-    "width": 148.67,
+    "height": 30.0,
+    "width": 223.0,
     "tabOrder": 2500
   },
   "visual": {
@@ -23,12 +23,12 @@
                       "Entity": "_Medidas"
                     }
                   },
-                  "Property": "Subtítulo Reabertura"
+                  "Property": "Subtítulo Backlog"
                 }
               },
-              "queryRef": "_Medidas.Subtítulo Reabertura",
-              "nativeQueryRef": "Subtítulo Reabertura",
-              "displayName": "Subtítulo Reabertura"
+              "queryRef": "_Medidas.Subtítulo Backlog",
+              "nativeQueryRef": "Subtítulo Backlog",
+              "displayName": "Subtítulo Backlog"
             }
           ]
         }
@@ -41,7 +41,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "9D"
+                  "Value": "13.5D"
                 }
               }
             },
@@ -77,13 +77,8 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "_Medidas"
-                        }
-                      },
-                      "Property": "Cor Texto Reabertura"
+                    "Literal": {
+                      "Value": "'#575555'"
                     }
                   }
                 }
@@ -115,7 +110,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "9.5D"
+                  "Value": "14.2D"
                 }
               }
             },

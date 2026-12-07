@@ -67,6 +67,11 @@
           "name": "linkedin.svg",
           "path": "linkedin.svg",
           "type": "Image"
+        },
+        {
+          "name": "capa_fundo.svg",
+          "path": "capa_fundo.svg",
+          "type": "Image"
         }
       ]
     }

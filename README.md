@@ -42,7 +42,7 @@ backlog, reabertura, reatribuição entre grupos e uso da base de conhecimento.
 
 ## O relatório
 
-Uma capa e sete páginas no Power BI Desktop, salvas como **PBIP** (relatório em PBIR e modelo em TMDL, ambos texto e versionados).
+Uma capa e sete páginas em **1920 × 1080** no Power BI Desktop, salvas como **PBIP** (relatório em PBIR e modelo em TMDL, ambos texto e versionados).
 O público são os **gestores das áreas**: toda página tem formatação condicional que mostra, de imediato, o que está na meta e o que pede ação.
 
 | Página | Responde | |
@@ -75,7 +75,8 @@ roda em **127 ms** no motor do Power BI, bem abaixo do limite de 1 s por visual.
 sem borda. Azul-marinho (`#274C77`) é o valor medido, cinza tracejado é a meta e azul-aço (`#6096BA`)
 são os títulos. Não há eixo duplo. Os botões de navegação e a segmentação de prioridade (botões sem o
 número, "Crítica" a "Baixa") têm efeito de mouse: creme ao passar o mouse e amarelo (`#F3DE8A`) ao clicar
-ou quando selecionados. A marca "Service Desk" volta à capa e o ícone do LinkedIn leva ao perfil do autor. O relatório inteiro (layout, tema e formatação) é gerado por
+ou quando selecionados. A marca "Service Desk" volta à capa. No rodapé, o ícone do LinkedIn é um botão para o perfil do autor,
+separado do nome por uma linha vertical. O fundo da capa é um SVG gerado pelo próprio script. O relatório inteiro (layout, tema e formatação) é gerado por
 [`tools/gerar_relatorio.py`](tools/gerar_relatorio.py), versionado e reprodutível.
 
 **Formatação condicional para decisão:** verde = na meta, âmbar = atenção, vermelho = crítico. O status

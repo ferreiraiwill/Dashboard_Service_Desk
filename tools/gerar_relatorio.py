@@ -38,7 +38,31 @@ INK, TXT = "#252423", "#575555"
 GRID, AXIS, META = "#E1E4E8", "#C8CDD3", "#8A8A8A"
 S1 = NAVY  # série única
 
-W, H = 1280, 720
+W, H = 1280, 720                # unidades de desenho (16:9)
+SCALE = 1.5                     # página final 1920 x 1080: posições, fontes e espessuras × 1,5
+# propriedades em pixels/pontos que acompanham a escala da página
+SCALED_PROPS = {"fontSize", "textSize", "radius", "rectangleRoundedCurve", "strokeWidth", "markerSize", "top",
+                "bottom", "left", "right", "paddingUniform", "leftMargin", "weight", "gridHorizontalWeight",
+                "gridlineThickness", "outlineWeight", "rowPadding"}
+
+
+def scale_obj(o):
+    """Multiplica pela escala os literais numéricos de SCALED_PROPS e os tamanhos 'Npt' dos textos."""
+    if isinstance(o, list):
+        for x in o:
+            scale_obj(x)
+    elif isinstance(o, dict):
+        for k, v in o.items():
+            if k in SCALED_PROPS and isinstance(v, dict) and "expr" in v and "Literal" in v["expr"]:
+                val = v["expr"]["Literal"]["Value"]
+                num, suf = float(val[:-1]), val[-1]
+                new = round(num * SCALE) if suf == "L" else round(num * SCALE, 1)
+                v["expr"]["Literal"]["Value"] = f"{int(new) if new == int(new) else new}{suf}"
+            elif k == "textStyle" and isinstance(v, dict) and str(v.get("fontSize", "")).endswith("pt"):
+                pt = round(float(v["fontSize"][:-2]) * SCALE, 1)
+                v["fontSize"] = f"{int(pt) if pt == int(pt) else pt}pt"
+            else:
+                scale_obj(v)
 NAV_X, NAV_W = 22, 122          # coluna de navegação
 MX, MR = 160, 1256              # área de conteúdo
 MW = MR - MX
@@ -141,6 +165,43 @@ LINKEDIN_SVG = (
     '7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 '
     '2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 '
     '24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>')
+COVER_IMG = "capa_fundo.svg"
+# Fundo da capa (viewBox no tamanho de desenho, exportado em 1920 x 1080)
+COVER_SVG = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1920" height="1080">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1B3659"/>
+<stop offset=".55" stop-color="#25507F"/><stop offset="1" stop-color="#2C5C8E"/></linearGradient>
+<radialGradient id="glow" cx="1060" cy="70" r="560" gradientUnits="userSpaceOnUse">
+<stop offset="0" stop-color="#5584AE" stop-opacity=".55"/><stop offset="1" stop-color="#5584AE" stop-opacity="0"/></radialGradient>
+<pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+<circle cx="11" cy="11" r="1" fill="{SKY}" fill-opacity=".22"/></pattern>
+<linearGradient id="fade" x1="0" x2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<mask id="dotmask"><rect width="720" height="720" fill="url(#fade)"/></mask>
+<linearGradient id="spark" x1="80" x2="640" y1="0" y2="0" gradientUnits="userSpaceOnUse">
+<stop offset="0" stop-color="{SKY}" stop-opacity="0"/><stop offset=".12" stop-color="{SKY}" stop-opacity=".6"/>
+<stop offset=".8" stop-color="{SKY}" stop-opacity=".6"/><stop offset="1" stop-color="{SKY}" stop-opacity="0"/></linearGradient>
+<clipPath id="right"><rect x="1201" y="0" width="80" height="720"/></clipPath>
+<filter id="blur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="16"/></filter>
+</defs>
+<rect width="1280" height="720" fill="url(#bg)"/>
+<rect width="1280" height="720" fill="url(#glow)"/>
+<rect width="720" height="720" fill="url(#dots)" mask="url(#dotmask)"/>
+<g fill="none" stroke="{SKY}" stroke-opacity=".13" stroke-width="1.5">
+<circle cx="1240" cy="20" r="130"/><circle cx="1240" cy="20" r="190"/>
+<circle cx="0" cy="720" r="190"/><circle cx="0" cy="720" r="260"/></g>
+<circle cx="1300" cy="-40" r="300" fill="none" stroke="{YELLOW}" stroke-opacity=".6" stroke-width="2.5" clip-path="url(#right)"/>
+<rect width="1280" height="4" fill="#2E4F73"/><rect width="80" height="4" fill="{YELLOW}"/>
+<rect x="80" width="60" height="4" fill="{SKY}"/><rect x="140" width="40" height="4" fill="{STEEL}"/>
+<rect x="58" y="134" width="4" height="138" rx="2" fill="{YELLOW}"/>
+<polyline points="80,548 180,548 220,528 260,568 300,528 340,568 380,548 640,548" fill="none" stroke="url(#spark)" stroke-width="1.5"/>
+<g fill="#2A5585" stroke="{SKY}" stroke-opacity=".75" stroke-width="1.2">
+<circle cx="180" cy="548" r="3.5"/><circle cx="220" cy="528" r="3.5"/><circle cx="260" cy="568" r="3.5"/>
+<circle cx="300" cy="528" r="3.5"/><circle cx="340" cy="568" r="3.5"/><circle cx="380" cy="548" r="3.5"/></g>
+<circle cx="560" cy="548" r="11" fill="none" stroke="{YELLOW}" stroke-opacity=".35" stroke-width="1.5"/>
+<circle cx="560" cy="548" r="5" fill="{YELLOW}"/>
+<line x1="80" y1="596" x2="640" y2="596" stroke="{SKY}" stroke-opacity=".28"/>
+<rect x="716" y="108" width="484" height="496" rx="18" fill="#08182B" fill-opacity=".5" filter="url(#blur)"/>
+</svg>"""
 HOVER, PRESS = CREAM, YELLOW  # estados dos botões: passar o mouse / clicar (amarelo = selecionado)
 
 
@@ -160,10 +221,11 @@ class Page:
         if objects:
             v["objects"] = objects
         v["visualContainerObjects"] = cobj or container()
+        scale_obj(v)
         v["drillFilterOtherVisuals"] = True
         d = {"$schema": VSCHEMA, "name": uid(self.name, self.z, vtype),
-             "position": {"x": round(x, 2), "y": round(y, 2), "z": self.z, "height": round(h, 2),
-                          "width": round(w, 2), "tabOrder": self.z},
+             "position": {"x": round(x * SCALE, 2), "y": round(y * SCALE, 2), "z": self.z,
+                          "height": round(h * SCALE, 2), "width": round(w * SCALE, 2), "tabOrder": self.z},
              "visual": v}
         if filters:
             d["filterConfig"] = {"filters": filters}
@@ -190,18 +252,33 @@ class Page:
         for spec in nav_slicers:
             self.slicer(NAV_X - 4, y, NAV_W + 8, 58, *spec)
             y += 64
-        self.linkedin(NAV_X + (NAV_W - 34) / 2, 652, 34)
+        self.signature(NAV_X, 656, 26, 8.5, NAVY, NAV_W - 32)
 
-    def linkedin(self, x, y, size):
-        """Ícone oficial do LinkedIn com link para o perfil do autor."""
+    def image(self, x, y, w, h, item, url=None, tooltip=None):
+        """Imagem registrada no relatório; com url, vira botão (ação 'Web URL')."""
         cobj = container(bg=False, header=False, pad=(0, 0, 0, 0))
-        cobj["visualLink"] = [{"properties": {"show": b(True), "type": s("WebUrl"), "webUrl": s(LINKEDIN),
-                                              "tooltip": s("Wilson Ferreira no LinkedIn"),
-                                              "showDefaultTooltip": b(False)}}]
-        self.add("image", x, y, size, size, cobj=cobj, objects={
+        if url:
+            cobj["visualLink"] = [{"properties": {"show": b(True), "type": s("WebUrl"), "webUrl": s(url),
+                                                  "tooltip": s(tooltip or url), "showDefaultTooltip": b(False)}}]
+        self.add("image", x, y, w, h, cobj=cobj, objects={
             "general": [{"properties": {"imageUrl": {"expr": {"ResourcePackageItem": {
-                "PackageName": "RegisteredResources", "PackageType": 1, "ItemName": LINKEDIN_IMG}}}}}],
+                "PackageName": "RegisteredResources", "PackageType": 1, "ItemName": item}}}}}],
             "imageScaling": [{"properties": {"imageScalingType": s("Fit")}}]})
+
+    def vline(self, x, y, h, col, w=1.2):
+        """Linha vertical fina (caixa de texto vazia preenchida)."""
+        self.add("textbox", x, y, w, h,
+                 objects={"general": [{"properties": {"paragraphs": [{"textRuns": [{"value": ""}]}]}}]},
+                 cobj=container(fill=col, radius=0, header=False, pad=(0, 0, 0, 0)))
+
+    def signature(self, x, y, size, name_size, name_color, name_w):
+        """Ícone do LinkedIn (botão para o perfil) | linha vertical da altura do ícone | nome do autor."""
+        self.image(x, y, size, size, LINKEDIN_IMG, url=LINKEDIN, tooltip="Abrir o perfil no LinkedIn")
+        gap = size * 0.3
+        self.vline(x + size + gap, y, size, name_color)
+        line_h = name_size * 1.9  # altura aproximada da linha de texto, para centralizar no ícone
+        self.text(x + size + 2 * gap + 1.2, y + (size - line_h) / 2, name_w, line_h + 4,
+                  [[("Wilson Ferreira", name_size, name_color, "Segoe UI Semibold")]])
 
     def button(self, x, y, w, h, label, page=None, current=False, back=False, size=10, align="center",
                font=None, base=None, fg=NAVY, hover=HOVER, press=PRESS, tooltip=None):
@@ -461,7 +538,7 @@ class Page:
     def save(self):
         d = DEF / "pages" / self.name
         page = {"$schema": PSCHEMA, "name": self.name, "displayName": self.display, "displayOption": "FitToPage",
-                "height": H, "width": W}
+                "height": round(H * SCALE), "width": round(W * SCALE)}
         page.update(self.extra)
         wj(d / "page.json", page)
         for v in self.visuals:
@@ -491,8 +568,9 @@ pages = []
 
 # 0. Capa ---------------------------------------------------------------------------------------------
 p = Page("capa", "Capa")
+p.image(0, 0, W, H, COVER_IMG)  # fundo: degradê, pontos, arcos, faixa de cores, sparkline e sombra do painel
 p.text(80, 104, 560, 24, [[("PORTFÓLIO DE BI  ·  PROJETO 1 DE 5", 10, SKY, "Segoe UI Semibold")]])
-p.text(80, 128, 600, 150, [[("Operação de", 38, WHITE, "Segoe UI Semibold")],
+p.text(80, 130, 600, 150, [[("Operação de", 38, WHITE, "Segoe UI Semibold")],
                            [("Service Desk", 38, WHITE, "Segoe UI Semibold")]])
 p.text(80, 278, 560, 40, [[("Onde o SLA quebra, e por quê?", 22, YELLOW, "Segoe UI")]])
 p.text(80, 326, 540, 70, [[("Log real e anonimizado de uma instância ServiceNow: 141.712 atualizações de 24.918 "
@@ -502,9 +580,7 @@ p.button(80, 408, 250, 48, "Entrar no relatório  →", page="visao_executiva", 
          font="Segoe UI Semibold", hover=WHITE, press=CREAM)
 p.text(80, 474, 560, 24, [[("Visão executiva  ·  SLA por grupo  ·  Fluxo  ·  Ping-pong  ·  Conhecimento  ·  Sobre",
                             9, SKY, "Segoe UI")]])
-p.linkedin(80, 616, 36)
-p.text(126, 618, 400, 40, [[("Wilson Ferreira", 11, WHITE, "Segoe UI Semibold")],
-                           [("linkedin.com/in/ferreirawilson", 9, SKY, "Segoe UI", LINKEDIN)]])
+p.signature(80, 614, 36, 12, WHITE, 300)
 # painel branco com os números do período
 PX, PY, PW, PH = 712, 96, 488, 500
 p.add("textbox", PX, PY, PW, PH,
@@ -528,7 +604,7 @@ p.text(PX + 24, PY + 64 + 2 * (ch + GAP) + 8, PW - 48, 120, [
     [("• Incidentes críticos e altos quase nunca cumprem o SLA (1,9% e 0,5%).", 9, INK, "Segoe UI")],
     [("• A espera ocupa 39% do tempo de atendimento.", 9, INK, "Segoe UI")],
     [("Metas de SLA, MTTR e reatribuição são premissas (página Sobre).", 8, TXT, "Segoe UI")]])
-p.text(PX, PY + PH + 14, PW, 20, [[("Fonte: UCI Machine Learning Repository, dataset 498 (CC BY 4.0)", 8, SKY,
+p.text(PX, PY + PH + 12, PW, 20, [[("Fonte: UCI Machine Learning Repository, dataset 498 (CC BY 4.0)", 8, SKY,
                                     "Segoe UI")]])
 pages.append(p)
 
@@ -778,10 +854,10 @@ THEME = {
     "good": "#0AAC23", "neutral": "#FBB315", "bad": "#DC3C3D",
     "maximum": NAVY, "center": ICE, "minimum": WHITE,
     "textClasses": {
-        "callout": {"fontSize": 22, "fontFace": "Segoe UI Semibold", "color": INK},
-        "title": {"fontSize": 11, "fontFace": "Segoe UI", "color": STEEL},
-        "header": {"fontSize": 10, "fontFace": "Segoe UI Semibold", "color": NAVY},
-        "label": {"fontSize": 9, "fontFace": "Segoe UI", "color": TXT},
+        "callout": {"fontSize": 22 * SCALE, "fontFace": "Segoe UI Semibold", "color": INK},
+        "title": {"fontSize": 11 * SCALE, "fontFace": "Segoe UI", "color": STEEL},
+        "header": {"fontSize": 10 * SCALE, "fontFace": "Segoe UI Semibold", "color": NAVY},
+        "label": {"fontSize": 9 * SCALE, "fontFace": "Segoe UI", "color": TXT},
     },
     "visualStyles": {
         "page": {"*": {
@@ -790,9 +866,9 @@ THEME = {
         }},
         "*": {"*": {
             "background": [{"show": True, "color": {"solid": {"color": CARD}}, "transparency": 0}],
-            "border": [{"show": True, "color": {"solid": {"color": CARD}}, "radius": 14}],
+            "border": [{"show": True, "color": {"solid": {"color": CARD}}, "radius": 14 * SCALE}],
             "dropShadow": [{"show": False}],
-            "title": [{"fontColor": {"solid": {"color": STEEL}}, "fontSize": 11, "fontFamily": "Segoe UI"}],
+            "title": [{"fontColor": {"solid": {"color": STEEL}}, "fontSize": 11 * SCALE, "fontFamily": "Segoe UI"}],
         }},
         "slicer": {"*": {
             "selection": [{"selectedColor": {"solid": {"color": YELLOW}}}],
@@ -831,7 +907,8 @@ def main():
              "items": [{"name": "CY25SU11", "path": "BaseThemes/CY25SU11.json", "type": "BaseTheme"}]},
             {"name": "RegisteredResources", "type": "RegisteredResources",
              "items": [{"name": "PortfolioBI.json", "path": "PortfolioBI.json", "type": "CustomTheme"},
-                       {"name": LINKEDIN_IMG, "path": LINKEDIN_IMG, "type": "Image"}]}],
+                       {"name": LINKEDIN_IMG, "path": LINKEDIN_IMG, "type": "Image"},
+                       {"name": COVER_IMG, "path": COVER_IMG, "type": "Image"}]}],
         "settings": {"useStylableVisualContainerHeader": True, "exportDataMode": "AllowSummarized",
                      "defaultDrillFilterOtherVisuals": True, "allowChangeFilterTypes": True,
                      "useEnhancedTooltips": True, "useDefaultAggregateDisplayName": True},
@@ -840,6 +917,7 @@ def main():
     BASE_THEME.write_bytes(base_theme)
     wj(RP / "StaticResources" / "RegisteredResources" / "PortfolioBI.json", THEME)
     (RP / "StaticResources" / "RegisteredResources" / LINKEDIN_IMG).write_text(LINKEDIN_SVG, encoding="utf-8")
+    (RP / "StaticResources" / "RegisteredResources" / COVER_IMG).write_text(COVER_SVG, encoding="utf-8")
     wj(DEF / "pages" / "pages.json", {
         "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/pagesMetadata/1.1.0/schema.json",
         "pageOrder": [pg.name for pg in pages], "activePageName": pages[0].name})

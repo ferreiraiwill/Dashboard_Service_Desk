@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "4c5bad39bfa297ccd89d",
   "position": {
-    "x": 1097.33,
-    "y": 152,
+    "x": 1369.0,
+    "y": 228.0,
     "z": 2700,
-    "height": 20,
-    "width": 148.67,
+    "height": 30.0,
+    "width": 223.0,
     "tabOrder": 2700
   },
   "visual": {
@@ -23,12 +23,12 @@
                       "Entity": "_Medidas"
                     }
                   },
-                  "Property": "Subtítulo Reatribuição"
+                  "Property": "Subtítulo Reabertura"
                 }
               },
-              "queryRef": "_Medidas.Subtítulo Reatribuição",
-              "nativeQueryRef": "Subtítulo Reatribuição",
-              "displayName": "Subtítulo Reatribuição"
+              "queryRef": "_Medidas.Subtítulo Reabertura",
+              "nativeQueryRef": "Subtítulo Reabertura",
+              "displayName": "Subtítulo Reabertura"
             }
           ]
         }
@@ -41,7 +41,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "9D"
+                  "Value": "13.5D"
                 }
               }
             },
@@ -83,7 +83,7 @@
                           "Entity": "_Medidas"
                         }
                       },
-                      "Property": "Cor Texto Reatribuição"
+                      "Property": "Cor Texto Reabertura"
                     }
                   }
                 }
@@ -115,7 +115,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "9.5D"
+                  "Value": "14.2D"
                 }
               }
             },

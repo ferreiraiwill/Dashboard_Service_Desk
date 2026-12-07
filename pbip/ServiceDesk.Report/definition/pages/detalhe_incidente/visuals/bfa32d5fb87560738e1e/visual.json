@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "bfa32d5fb87560738e1e",
   "position": {
-    "x": 160,
-    "y": 56,
+    "x": 97.2,
+    "y": 991.39,
     "z": 1300,
-    "height": 28,
-    "width": 1096,
+    "height": 30.22,
+    "width": 135.0,
     "tabOrder": 1300
   },
   "visual": {
@@ -19,11 +19,11 @@
               {
                 "textRuns": [
                   {
-                    "value": "Drill-through: na página Ping-pong, botão direito num incidente → Detalhar → Detalhe do incidente. Fundo âmbar = 24 h ou mais sem atualização; vermelho = 72 h ou mais.",
+                    "value": "Wilson Ferreira",
                     "textStyle": {
-                      "fontSize": "9pt",
-                      "color": "#575555",
-                      "fontFamily": "Segoe UI"
+                      "fontSize": "12.8pt",
+                      "color": "#274C77",
+                      "fontFamily": "Segoe UI Semibold"
                     }
                   }
                 ]
