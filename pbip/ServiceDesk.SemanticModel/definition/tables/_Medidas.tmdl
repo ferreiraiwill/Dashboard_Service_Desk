@@ -41,8 +41,8 @@ table _Medidas
 		displayFolder: 2. SLA
 		lineageTag: 8f763902-7657-59a4-800a-3bb50770c107
 
-	/// Percentual de incidentes que cumpriram o SLA.
-	measure 'SLA %' = DIVIDE ( [Incidentes no SLA], [Incidentes] )
+	/// Percentual de incidentes que cumpriram o SLA. O + 0 garante 0% (e não vazio) quando nenhum incidente do contexto cumpriu.
+	measure 'SLA %' = DIVIDE ( [Incidentes no SLA] + 0, [Incidentes] )
 		formatString: 0.0%
 		displayFolder: 2. SLA
 		lineageTag: 8ce5fb87-e659-5c13-a664-fe068283867a
@@ -144,7 +144,7 @@ table _Medidas
 		lineageTag: 79c0a494-896b-53d9-a70d-3876cfe5b2e4
 
 	/// Percentual de incidentes reabertos ao menos uma vez.
-	measure 'Taxa de Reabertura %' = DIVIDE ( CALCULATE ( [Incidentes], fact_incident[reopen_count] > 0 ), [Incidentes] )
+	measure 'Taxa de Reabertura %' = DIVIDE ( CALCULATE ( [Incidentes], fact_incident[reopen_count] > 0 ) + 0, [Incidentes] )
 		formatString: 0.0%
 		displayFolder: 5. Retrabalho e ping-pong
 		lineageTag: 2231af93-9aa0-5018-8e1a-c3ed09012f13
@@ -168,7 +168,7 @@ table _Medidas
 		lineageTag: 5850e5bd-13ac-5871-abed-e08993e51df3
 
 	/// Percentual de incidentes com ao menos uma reatribuição.
-	measure '% com Reatribuição' = DIVIDE ( CALCULATE ( [Incidentes], fact_incident[reassignment_count] > 0 ), [Incidentes] )
+	measure '% com Reatribuição' = DIVIDE ( CALCULATE ( [Incidentes], fact_incident[reassignment_count] > 0 ) + 0, [Incidentes] )
 		formatString: 0.0%
 		displayFolder: 5. Retrabalho e ping-pong
 		lineageTag: eaad563b-5537-594b-adb7-bc39b3395dd5
@@ -200,7 +200,7 @@ table _Medidas
 		lineageTag: ba3f1d4e-4c04-5815-8749-41e46d0f87cf
 
 	/// Percentual de incidentes com artigo da base de conhecimento.
-	measure '% com Base de Conhecimento' = DIVIDE ( CALCULATE ( [Incidentes], fact_incident[knowledge] = TRUE () ), [Incidentes] )
+	measure '% com Base de Conhecimento' = DIVIDE ( CALCULATE ( [Incidentes], fact_incident[knowledge] = TRUE () ) + 0, [Incidentes] )
 		formatString: 0.0%
 		displayFolder: 6. Base de conhecimento
 		lineageTag: 9123441e-f1f5-5021-b31d-dde84e8fa57d
@@ -260,7 +260,7 @@ table _Medidas
 		lineageTag: fc713ec7-53e3-5435-a9c8-0635e2c9e046
 
 	/// Percentual de incidentes que passaram por algum estado Aguardando…
-	measure '% Passou por Espera' = DIVIDE ( CALCULATE ( [Incidentes], fact_incident[had_waiting_state] = TRUE () ), [Incidentes] )
+	measure '% Passou por Espera' = DIVIDE ( CALCULATE ( [Incidentes], fact_incident[had_waiting_state] = TRUE () ) + 0, [Incidentes] )
 		formatString: 0.0%
 		displayFolder: 7. Fluxo do incidente
 		lineageTag: 4a1c1a3c-ecdd-5e85-82a8-27e12d9d5931
@@ -286,48 +286,59 @@ table _Medidas
 			RETURN
 			    IF (
 			        NOT ISBLANK ( _Dif ),
-			        IF ( _Dif >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( _Dif ), "0.0" ) & " p.p. "
-			            & IF ( _Dif >= 0, "acima", "abaixo" ) & " da meta"
+			        IF ( _Dif >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( _Dif ), "0.0" ) & " p.p. vs meta"
 			    )
 		displayFolder: 8. Rótulos e cores
 		lineageTag: 8755fd57-c8b5-5496-80a9-a4112c270bdf
 
-	/// Texto de apoio do cartão de MTTR.
-	measure 'Subtítulo MTTR' = "Média " & FORMAT ( [MTTR (h)], "#,0" ) & " h · P90 " & FORMAT ( [MTTR P90 (h)], "#,0" ) & " h"
+	/// Texto de apoio do cartão de MTTR: status (ícone + rótulo) e meta.
+	measure 'Subtítulo MTTR' =
+			VAR _N = [Nível MTTR]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _N ),
+			        SWITCH ( _N, 1, "✔ Na meta", 2, "▲ Atenção", "✖ Crítico" )
+			            & " (≤ " & FORMAT ( [Meta MTTR Mediana (h)], "0" ) & " h)"
+			    )
 		displayFolder: 8. Rótulos e cores
 		lineageTag: 22f89933-5350-5aef-a227-0ab3286c5775
 
 	/// Texto de apoio do cartão de backlog.
-	measure 'Subtítulo Backlog' = "Pico de " & FORMAT ( [Backlog Pico], "#,0" ) & " incidentes"
+	measure 'Subtítulo Backlog' = "Pico: " & FORMAT ( [Backlog Pico], "#,0" )
 		displayFolder: 8. Rótulos e cores
 		lineageTag: fa51389c-a41d-542d-9563-afae9da6ee70
 
-	/// Texto de apoio do cartão de reabertura.
-	measure 'Subtítulo Reabertura' = FORMAT ( [Incidentes Reabertos], "#,0" ) & " incidentes reabertos"
+	/// Texto de apoio do cartão de reabertura: status (ícone + rótulo) e meta.
+	measure 'Subtítulo Reabertura' =
+			VAR _N = [Nível Reabertura]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _N ),
+			        SWITCH ( _N, 1, "✔ Na meta", 2, "▲ Atenção", "✖ Crítico" )
+			            & " (≤ " & FORMAT ( [Meta Reabertura %], "0%" ) & ")"
+			    )
 		displayFolder: 8. Rótulos e cores
 		lineageTag: 116739d4-d9b8-5a1a-a162-efaadce2cac0
 
-	/// Texto de apoio do cartão de reatribuição.
-	measure 'Subtítulo Reatribuição' = FORMAT ( [% com Reatribuição], "0%" ) & " com reatribuição"
+	/// Texto de apoio do cartão de reatribuição: status (ícone + rótulo) e meta.
+	measure 'Subtítulo Reatribuição' =
+			VAR _N = [Nível Reatribuição]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _N ),
+			        SWITCH ( _N, 1, "✔ Na meta", 2, "▲ Atenção", "✖ Crítico" )
+			            & " (≤ " & FORMAT ( [Meta Reatribuição Média], "0.0" ) & ")"
+			    )
 		displayFolder: 8. Rótulos e cores
 		lineageTag: 4b222c4a-9fea-5803-aa50-b3a1801888dc
 
-	/// Cor do texto de status do SLA (verde = na meta, vermelho = abaixo).
-	measure 'Cor Status SLA' = IF ( NOT ISBLANK ( [SLA %] ), IF ( [SLA %] >= [Meta SLA %], "#006C10", "#DC3C3D" ) )
+	/// Cor de texto (tom escuro, legível) pelo status do SLA: verde na meta, âmbar até 15 p.p. abaixo, vermelho abaixo disso.
+	measure 'Cor Status SLA' = SWITCH ( [Nível SLA], 1, "#006C10", 2, "#8A5A00", 3, "#C42B2B" )
 		displayFolder: 8. Rótulos e cores
 		lineageTag: 3e54028b-87f0-548f-868b-e6f277356fb6
 
 	/// Fundo condicional da matriz: verde na meta, âmbar até 15 p.p. abaixo, vermelho mais de 15 p.p. abaixo.
-	measure 'Cor Fundo SLA' =
-			VAR _Sla = [SLA %]
-			RETURN
-			    SWITCH (
-			        TRUE (),
-			        ISBLANK ( _Sla ), BLANK (),
-			        _Sla >= [Meta SLA %], "#D7F2DC",
-			        _Sla >= [Meta SLA %] - 0.15, "#FDEFC7",
-			        "#F9D4D4"
-			    )
+	measure 'Cor Fundo SLA' = SWITCH ( [Nível SLA], 1, "#D7F2DC", 2, "#FDEFC7", 3, "#F9D4D4" )
 		displayFolder: 8. Rótulos e cores
 		lineageTag: d8e97423-af5b-5a25-b74f-a19f9f4b3bd8
 
@@ -357,6 +368,167 @@ table _Medidas
 			    & " a " & FORMAT ( CALCULATE ( MAX ( fact_incident[opened_date] ), REMOVEFILTERS () ), "dd/MM/yyyy" )
 		displayFolder: 8. Rótulos e cores
 		lineageTag: aa259665-b888-52d4-9c0b-46e7ab25bf3f
+
+	/// Premissa do portfólio: mediana de resolução até 24 h (o dataset não traz a meta contratual). Atenção até 2x a meta; crítico acima.
+	measure 'Meta MTTR Mediana (h)' = 24
+		formatString: 0
+		displayFolder: 9. Metas (premissas)
+		lineageTag: 8ce0c7da-15e1-40b7-8934-75d85c5d702e
+
+	/// Premissa do portfólio: até 2% de incidentes reabertos. Atenção até 3%; crítico acima.
+	measure 'Meta Reabertura %' = 0.02
+		formatString: 0%
+		displayFolder: 9. Metas (premissas)
+		lineageTag: d81c656c-7e89-4124-b710-cb12b9bd041c
+
+	/// Premissa do portfólio: até 0,8 reatribuição por incidente. Atenção até 1,0; crítico acima.
+	measure 'Meta Reatribuição Média' = 0.8
+		formatString: 0.0
+		displayFolder: 9. Metas (premissas)
+		lineageTag: 5cb6cdd0-1c2a-423e-b9fe-4a3dd54da2cb
+
+	/// Status do SLA: 1 = na meta, 2 = atenção (até 15 p.p. abaixo), 3 = crítico. Base de todas as cores de SLA.
+	measure 'Nível SLA' =
+			VAR _Sla = [SLA %]
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( _Sla ), BLANK (),
+			        _Sla >= [Meta SLA %], 1,
+			        _Sla >= [Meta SLA %] - 0.15, 2,
+			        3
+			    )
+		formatString: 0
+		displayFolder: 8. Rótulos e cores
+		lineageTag: 6009a1eb-051d-4e76-943a-b64f60c64a62
+
+	/// Status do MTTR mediano: 1 = até a meta, 2 = até 2x a meta, 3 = acima.
+	measure 'Nível MTTR' =
+			VAR _M = [MTTR Mediana (h)]
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( _M ), BLANK (),
+			        _M <= [Meta MTTR Mediana (h)], 1,
+			        _M <= 2 * [Meta MTTR Mediana (h)], 2,
+			        3
+			    )
+		formatString: 0
+		displayFolder: 8. Rótulos e cores
+		lineageTag: 6ccedcf7-267b-43a1-88c1-e44914616ea1
+
+	/// Status da reabertura: 1 = até a meta, 2 = até 1,5x a meta, 3 = acima.
+	measure 'Nível Reabertura' =
+			VAR _R = [Taxa de Reabertura %]
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( _R ), BLANK (),
+			        _R <= [Meta Reabertura %], 1,
+			        _R <= 1.5 * [Meta Reabertura %], 2,
+			        3
+			    )
+		formatString: 0
+		displayFolder: 8. Rótulos e cores
+		lineageTag: 63efb25f-2b94-49f4-af46-f4786e7f4b64
+
+	/// Status da reatribuição média: 1 = até a meta, 2 = até 1,25x a meta, 3 = acima.
+	measure 'Nível Reatribuição' =
+			VAR _R = [Reatribuição Média]
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( _R ), BLANK (),
+			        _R <= [Meta Reatribuição Média], 1,
+			        _R <= 1.25 * [Meta Reatribuição Média], 2,
+			        3
+			    )
+		formatString: 0
+		displayFolder: 8. Rótulos e cores
+		lineageTag: 60965059-819a-48c1-b562-7de432652a80
+
+	/// Preenchimento de barras pelo status do SLA (verde, âmbar, vermelho). Usar sempre com rótulo de dados.
+	measure 'Cor Barra SLA' = SWITCH ( [Nível SLA], 1, "#0AAC23", 2, "#FBB315", 3, "#DC3C3D" )
+		displayFolder: 8. Rótulos e cores
+		lineageTag: e37a46f4-87b0-4b8c-a4b8-55d2b6356670
+
+	/// Cor de texto (tom escuro, legível) pelo status do MTTR mediano.
+	measure 'Cor Texto MTTR' = SWITCH ( [Nível MTTR], 1, "#006C10", 2, "#8A5A00", 3, "#C42B2B" )
+		displayFolder: 8. Rótulos e cores
+		lineageTag: 727b3ba0-891c-477b-8e03-9db4c4e6b8d1
+
+	/// Preenchimento de barras pelo status do MTTR mediano.
+	measure 'Cor Barra MTTR' = SWITCH ( [Nível MTTR], 1, "#0AAC23", 2, "#FBB315", 3, "#DC3C3D" )
+		displayFolder: 8. Rótulos e cores
+		lineageTag: 59fc12c7-07ff-4efd-a4bc-229b0b64aea3
+
+	/// Fundo de célula pelo status do MTTR mediano.
+	measure 'Cor Fundo MTTR' = SWITCH ( [Nível MTTR], 1, "#D7F2DC", 2, "#FDEFC7", 3, "#F9D4D4" )
+		displayFolder: 8. Rótulos e cores
+		lineageTag: a29e1754-abf9-4b15-9b38-fdcc8947d0da
+
+	/// Cor de texto pelo status da reabertura.
+	measure 'Cor Texto Reabertura' = SWITCH ( [Nível Reabertura], 1, "#006C10", 2, "#8A5A00", 3, "#C42B2B" )
+		displayFolder: 8. Rótulos e cores
+		lineageTag: e409ec33-280e-46eb-9187-0c4aaaf9ccaa
+
+	/// Cor de texto pelo status da reatribuição média.
+	measure 'Cor Texto Reatribuição' = SWITCH ( [Nível Reatribuição], 1, "#006C10", 2, "#8A5A00", 3, "#C42B2B" )
+		displayFolder: 8. Rótulos e cores
+		lineageTag: 4ede14a1-df76-4ac8-82d8-c94f7cf631d3
+
+	/// Estados de espera (Aguardando…) em âmbar; estados de atendimento na cor da série.
+	measure 'Cor Barra Estado' = IF ( SELECTEDVALUE ( dim_state[fase] ) = "Em espera", "#FBB315", "#274C77" )
+		displayFolder: 8. Rótulos e cores
+		lineageTag: 937bb8b0-60f3-4b9f-8187-f70ecc7fbd5b
+
+	/// Linha do tempo: âmbar quando o incidente ficou 24 h ou mais sem atualização; vermelho a partir de 72 h.
+	measure 'Cor Fundo Duração Evento' =
+			VAR _D = MAX ( fact_incident_event[duration_hours] )
+			RETURN
+			    SWITCH ( TRUE (), ISBLANK ( _D ), BLANK (), _D >= 72, "#F9D4D4", _D >= 24, "#FDEFC7", BLANK () )
+		displayFolder: 8. Rótulos e cores
+		lineageTag: afcc95fd-c5d2-447f-a770-480238d3ab95
+
+	/// Fundo pelo status do SLA dos incidentes que passaram pelo par de grupos.
+	measure 'Cor Fundo SLA Troca' =
+			VAR _Sla = [SLA % dos Incidentes com Troca]
+			RETURN
+			    SWITCH ( TRUE (), ISBLANK ( _Sla ), BLANK (), _Sla >= [Meta SLA %], "#D7F2DC", _Sla >= [Meta SLA %] - 0.15, "#FDEFC7", "#F9D4D4" )
+		displayFolder: 8. Rótulos e cores
+		lineageTag: 10db2c2a-214c-4fb3-a5da-fbcdc7fe7616
+
+	/// Fundo pelo status do MTTR mediano dos incidentes que passaram pelo par de grupos.
+	measure 'Cor Fundo MTTR Troca' =
+			VAR _M = [MTTR Mediana dos Incidentes com Troca (h)]
+			RETURN
+			    SWITCH ( TRUE (), ISBLANK ( _M ), BLANK (), _M <= [Meta MTTR Mediana (h)], "#D7F2DC", _M <= 2 * [Meta MTTR Mediana (h)], "#FDEFC7", "#F9D4D4" )
+		displayFolder: 8. Rótulos e cores
+		lineageTag: 3b824bd7-edcd-4485-8251-b6603a93502a
+
+	/// Fundo pelo status do SLA dos incidentes com artigo.
+	measure 'Cor Fundo SLA com Artigo' =
+			VAR _Sla = [SLA % com Artigo]
+			RETURN
+			    SWITCH ( TRUE (), ISBLANK ( _Sla ), BLANK (), _Sla >= [Meta SLA %], "#D7F2DC", _Sla >= [Meta SLA %] - 0.15, "#FDEFC7", "#F9D4D4" )
+		displayFolder: 8. Rótulos e cores
+		lineageTag: cf039c59-5e1a-4393-bd65-33750f70869d
+
+	/// Fundo pelo status do SLA dos incidentes sem artigo.
+	measure 'Cor Fundo SLA sem Artigo' =
+			VAR _Sla = [SLA % sem Artigo]
+			RETURN
+			    SWITCH ( TRUE (), ISBLANK ( _Sla ), BLANK (), _Sla >= [Meta SLA %], "#D7F2DC", _Sla >= [Meta SLA %] - 0.15, "#FDEFC7", "#F9D4D4" )
+		displayFolder: 8. Rótulos e cores
+		lineageTag: c8905601-9270-4e73-904a-1ff01999f117
+
+	/// Cor do texto Dentro/Fora do SLA em linhas de incidente.
+	measure 'Cor Texto SLA Incidente' =
+			VAR _S = [SLA %]
+			RETURN
+			    IF ( NOT ISBLANK ( _S ), IF ( _S >= 1, "#006C10", "#C42B2B" ) )
+		displayFolder: 8. Rótulos e cores
+		lineageTag: 2a9ffa41-60e3-4e4f-9442-a0d1340ee4fc
 
 	column Medidas
 		dataType: string

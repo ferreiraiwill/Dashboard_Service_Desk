@@ -24,4 +24,6 @@ Cada projeto do portfólio vive em um repositório próprio com esta mesma estru
 - ETL + qualidade: python etl/01_servicenow.py
 - Testes: python -m pytest -q
 - Catálogo de medidas (após editar o modelo): python tools/gerar_doc_medidas.py
+- Relatório (layout, tema, formatação condicional): python tools/gerar_relatorio.py (Desktop fechado)
+- Regra de cor: status sempre via medidas 'Nível …'/'Cor …' no DAX; metas são premissas na pasta 9. Metas
 - Power BI: abrir pbip/ServiceDesk.pbip; parâmetro PastaDados aponta para data/processed/

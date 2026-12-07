@@ -1,6 +1,6 @@
 # Medidas DAX
 
-> Gerado por `tools/gerar_doc_medidas.py` a partir do TMDL. 50 medidas, todas com descrição e pasta de exibição (tabela `_Medidas`).
+> Gerado por `tools/gerar_doc_medidas.py` a partir do TMDL. 70 medidas, todas com descrição e pasta de exibição (tabela `_Medidas`).
 
 | Pasta | Medidas |
 |---|---:|
@@ -11,7 +11,8 @@
 | 5. Retrabalho e ping-pong | 8 |
 | 6. Base de conhecimento | 6 |
 | 7. Fluxo do incidente | 6 |
-| 8. Rótulos e cores | 13 |
+| 8. Rótulos e cores | 30 |
+| 9. Metas (premissas) | 3 |
 
 ## 1. Volume
 
@@ -77,12 +78,12 @@ CALCULATE ( [Incidentes], fact_incident[made_sla] = FALSE () )
 
 ### SLA %
 
-Percentual de incidentes que cumpriram o SLA.
+Percentual de incidentes que cumpriram o SLA. O + 0 garante 0% (e não vazio) quando nenhum incidente do contexto cumpriu.
 
 Formato: `0.0%`
 
 ```dax
-DIVIDE ( [Incidentes no SLA], [Incidentes] )
+DIVIDE ( [Incidentes no SLA] + 0, [Incidentes] )
 ```
 
 ### Meta SLA %
@@ -237,7 +238,7 @@ Percentual de incidentes reabertos ao menos uma vez.
 Formato: `0.0%`
 
 ```dax
-DIVIDE ( CALCULATE ( [Incidentes], fact_incident[reopen_count] > 0 ), [Incidentes] )
+DIVIDE ( CALCULATE ( [Incidentes], fact_incident[reopen_count] > 0 ) + 0, [Incidentes] )
 ```
 
 ### Incidentes Reabertos
@@ -277,7 +278,7 @@ Percentual de incidentes com ao menos uma reatribuição.
 Formato: `0.0%`
 
 ```dax
-DIVIDE ( CALCULATE ( [Incidentes], fact_incident[reassignment_count] > 0 ), [Incidentes] )
+DIVIDE ( CALCULATE ( [Incidentes], fact_incident[reassignment_count] > 0 ) + 0, [Incidentes] )
 ```
 
 ### Trocas de Grupo
@@ -326,7 +327,7 @@ Percentual de incidentes com artigo da base de conhecimento.
 Formato: `0.0%`
 
 ```dax
-DIVIDE ( CALCULATE ( [Incidentes], fact_incident[knowledge] = TRUE () ), [Incidentes] )
+DIVIDE ( CALCULATE ( [Incidentes], fact_incident[knowledge] = TRUE () ) + 0, [Incidentes] )
 ```
 
 ### SLA % com Artigo
@@ -429,7 +430,7 @@ Percentual de incidentes que passaram por algum estado Aguardando…
 Formato: `0.0%`
 
 ```dax
-DIVIDE ( CALCULATE ( [Incidentes], fact_incident[had_waiting_state] = TRUE () ), [Incidentes] )
+DIVIDE ( CALCULATE ( [Incidentes], fact_incident[had_waiting_state] = TRUE () ) + 0, [Incidentes] )
 ```
 
 ### % do Tempo em Espera
@@ -465,17 +466,22 @@ VAR _Dif = [SLA vs Meta (p.p.)]
 RETURN
     IF (
         NOT ISBLANK ( _Dif ),
-        IF ( _Dif >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( _Dif ), "0.0" ) & " p.p. "
-            & IF ( _Dif >= 0, "acima", "abaixo" ) & " da meta"
+        IF ( _Dif >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( _Dif ), "0.0" ) & " p.p. vs meta"
     )
 ```
 
 ### Subtítulo MTTR
 
-Texto de apoio do cartão de MTTR.
+Texto de apoio do cartão de MTTR: status (ícone + rótulo) e meta.
 
 ```dax
-"Média " & FORMAT ( [MTTR (h)], "#,0" ) & " h · P90 " & FORMAT ( [MTTR P90 (h)], "#,0" ) & " h"
+VAR _N = [Nível MTTR]
+RETURN
+    IF (
+        NOT ISBLANK ( _N ),
+        SWITCH ( _N, 1, "✔ Na meta", 2, "▲ Atenção", "✖ Crítico" )
+            & " (≤ " & FORMAT ( [Meta MTTR Mediana (h)], "0" ) & " h)"
+    )
 ```
 
 ### Subtítulo Backlog
@@ -483,31 +489,43 @@ Texto de apoio do cartão de MTTR.
 Texto de apoio do cartão de backlog.
 
 ```dax
-"Pico de " & FORMAT ( [Backlog Pico], "#,0" ) & " incidentes"
+"Pico: " & FORMAT ( [Backlog Pico], "#,0" )
 ```
 
 ### Subtítulo Reabertura
 
-Texto de apoio do cartão de reabertura.
+Texto de apoio do cartão de reabertura: status (ícone + rótulo) e meta.
 
 ```dax
-FORMAT ( [Incidentes Reabertos], "#,0" ) & " incidentes reabertos"
+VAR _N = [Nível Reabertura]
+RETURN
+    IF (
+        NOT ISBLANK ( _N ),
+        SWITCH ( _N, 1, "✔ Na meta", 2, "▲ Atenção", "✖ Crítico" )
+            & " (≤ " & FORMAT ( [Meta Reabertura %], "0%" ) & ")"
+    )
 ```
 
 ### Subtítulo Reatribuição
 
-Texto de apoio do cartão de reatribuição.
+Texto de apoio do cartão de reatribuição: status (ícone + rótulo) e meta.
 
 ```dax
-FORMAT ( [% com Reatribuição], "0%" ) & " com reatribuição"
+VAR _N = [Nível Reatribuição]
+RETURN
+    IF (
+        NOT ISBLANK ( _N ),
+        SWITCH ( _N, 1, "✔ Na meta", 2, "▲ Atenção", "✖ Crítico" )
+            & " (≤ " & FORMAT ( [Meta Reatribuição Média], "0.0" ) & ")"
+    )
 ```
 
 ### Cor Status SLA
 
-Cor do texto de status do SLA (verde = na meta, vermelho = abaixo).
+Cor de texto (tom escuro, legível) pelo status do SLA: verde na meta, âmbar até 15 p.p. abaixo, vermelho abaixo disso.
 
 ```dax
-IF ( NOT ISBLANK ( [SLA %] ), IF ( [SLA %] >= [Meta SLA %], "#006C10", "#DC3C3D" ) )
+SWITCH ( [Nível SLA], 1, "#006C10", 2, "#8A5A00", 3, "#C42B2B" )
 ```
 
 ### Cor Fundo SLA
@@ -515,15 +533,7 @@ IF ( NOT ISBLANK ( [SLA %] ), IF ( [SLA %] >= [Meta SLA %], "#006C10", "#DC3C3D"
 Fundo condicional da matriz: verde na meta, âmbar até 15 p.p. abaixo, vermelho mais de 15 p.p. abaixo.
 
 ```dax
-VAR _Sla = [SLA %]
-RETURN
-    SWITCH (
-        TRUE (),
-        ISBLANK ( _Sla ), BLANK (),
-        _Sla >= [Meta SLA %], "#D7F2DC",
-        _Sla >= [Meta SLA %] - 0.15, "#FDEFC7",
-        "#F9D4D4"
-    )
+SWITCH ( [Nível SLA], 1, "#D7F2DC", 2, "#FDEFC7", 3, "#F9D4D4" )
 ```
 
 ### Título do Incidente
@@ -565,4 +575,225 @@ Intervalo de abertura coberto pelo dataset.
 ```dax
 "Abertos de " & FORMAT ( CALCULATE ( MIN ( fact_incident[opened_date] ), REMOVEFILTERS () ), "dd/MM/yyyy" )
     & " a " & FORMAT ( CALCULATE ( MAX ( fact_incident[opened_date] ), REMOVEFILTERS () ), "dd/MM/yyyy" )
+```
+
+### Nível SLA
+
+Status do SLA: 1 = na meta, 2 = atenção (até 15 p.p. abaixo), 3 = crítico. Base de todas as cores de SLA.
+
+Formato: `0`
+
+```dax
+VAR _Sla = [SLA %]
+RETURN
+    SWITCH (
+        TRUE (),
+        ISBLANK ( _Sla ), BLANK (),
+        _Sla >= [Meta SLA %], 1,
+        _Sla >= [Meta SLA %] - 0.15, 2,
+        3
+    )
+```
+
+### Nível MTTR
+
+Status do MTTR mediano: 1 = até a meta, 2 = até 2x a meta, 3 = acima.
+
+Formato: `0`
+
+```dax
+VAR _M = [MTTR Mediana (h)]
+RETURN
+    SWITCH (
+        TRUE (),
+        ISBLANK ( _M ), BLANK (),
+        _M <= [Meta MTTR Mediana (h)], 1,
+        _M <= 2 * [Meta MTTR Mediana (h)], 2,
+        3
+    )
+```
+
+### Nível Reabertura
+
+Status da reabertura: 1 = até a meta, 2 = até 1,5x a meta, 3 = acima.
+
+Formato: `0`
+
+```dax
+VAR _R = [Taxa de Reabertura %]
+RETURN
+    SWITCH (
+        TRUE (),
+        ISBLANK ( _R ), BLANK (),
+        _R <= [Meta Reabertura %], 1,
+        _R <= 1.5 * [Meta Reabertura %], 2,
+        3
+    )
+```
+
+### Nível Reatribuição
+
+Status da reatribuição média: 1 = até a meta, 2 = até 1,25x a meta, 3 = acima.
+
+Formato: `0`
+
+```dax
+VAR _R = [Reatribuição Média]
+RETURN
+    SWITCH (
+        TRUE (),
+        ISBLANK ( _R ), BLANK (),
+        _R <= [Meta Reatribuição Média], 1,
+        _R <= 1.25 * [Meta Reatribuição Média], 2,
+        3
+    )
+```
+
+### Cor Barra SLA
+
+Preenchimento de barras pelo status do SLA (verde, âmbar, vermelho). Usar sempre com rótulo de dados.
+
+```dax
+SWITCH ( [Nível SLA], 1, "#0AAC23", 2, "#FBB315", 3, "#DC3C3D" )
+```
+
+### Cor Texto MTTR
+
+Cor de texto (tom escuro, legível) pelo status do MTTR mediano.
+
+```dax
+SWITCH ( [Nível MTTR], 1, "#006C10", 2, "#8A5A00", 3, "#C42B2B" )
+```
+
+### Cor Barra MTTR
+
+Preenchimento de barras pelo status do MTTR mediano.
+
+```dax
+SWITCH ( [Nível MTTR], 1, "#0AAC23", 2, "#FBB315", 3, "#DC3C3D" )
+```
+
+### Cor Fundo MTTR
+
+Fundo de célula pelo status do MTTR mediano.
+
+```dax
+SWITCH ( [Nível MTTR], 1, "#D7F2DC", 2, "#FDEFC7", 3, "#F9D4D4" )
+```
+
+### Cor Texto Reabertura
+
+Cor de texto pelo status da reabertura.
+
+```dax
+SWITCH ( [Nível Reabertura], 1, "#006C10", 2, "#8A5A00", 3, "#C42B2B" )
+```
+
+### Cor Texto Reatribuição
+
+Cor de texto pelo status da reatribuição média.
+
+```dax
+SWITCH ( [Nível Reatribuição], 1, "#006C10", 2, "#8A5A00", 3, "#C42B2B" )
+```
+
+### Cor Barra Estado
+
+Estados de espera (Aguardando…) em âmbar; estados de atendimento na cor da série.
+
+```dax
+IF ( SELECTEDVALUE ( dim_state[fase] ) = "Em espera", "#FBB315", "#274C77" )
+```
+
+### Cor Fundo Duração Evento
+
+Linha do tempo: âmbar quando o incidente ficou 24 h ou mais sem atualização; vermelho a partir de 72 h.
+
+```dax
+VAR _D = MAX ( fact_incident_event[duration_hours] )
+RETURN
+    SWITCH ( TRUE (), ISBLANK ( _D ), BLANK (), _D >= 72, "#F9D4D4", _D >= 24, "#FDEFC7", BLANK () )
+```
+
+### Cor Fundo SLA Troca
+
+Fundo pelo status do SLA dos incidentes que passaram pelo par de grupos.
+
+```dax
+VAR _Sla = [SLA % dos Incidentes com Troca]
+RETURN
+    SWITCH ( TRUE (), ISBLANK ( _Sla ), BLANK (), _Sla >= [Meta SLA %], "#D7F2DC", _Sla >= [Meta SLA %] - 0.15, "#FDEFC7", "#F9D4D4" )
+```
+
+### Cor Fundo MTTR Troca
+
+Fundo pelo status do MTTR mediano dos incidentes que passaram pelo par de grupos.
+
+```dax
+VAR _M = [MTTR Mediana dos Incidentes com Troca (h)]
+RETURN
+    SWITCH ( TRUE (), ISBLANK ( _M ), BLANK (), _M <= [Meta MTTR Mediana (h)], "#D7F2DC", _M <= 2 * [Meta MTTR Mediana (h)], "#FDEFC7", "#F9D4D4" )
+```
+
+### Cor Fundo SLA com Artigo
+
+Fundo pelo status do SLA dos incidentes com artigo.
+
+```dax
+VAR _Sla = [SLA % com Artigo]
+RETURN
+    SWITCH ( TRUE (), ISBLANK ( _Sla ), BLANK (), _Sla >= [Meta SLA %], "#D7F2DC", _Sla >= [Meta SLA %] - 0.15, "#FDEFC7", "#F9D4D4" )
+```
+
+### Cor Fundo SLA sem Artigo
+
+Fundo pelo status do SLA dos incidentes sem artigo.
+
+```dax
+VAR _Sla = [SLA % sem Artigo]
+RETURN
+    SWITCH ( TRUE (), ISBLANK ( _Sla ), BLANK (), _Sla >= [Meta SLA %], "#D7F2DC", _Sla >= [Meta SLA %] - 0.15, "#FDEFC7", "#F9D4D4" )
+```
+
+### Cor Texto SLA Incidente
+
+Cor do texto Dentro/Fora do SLA em linhas de incidente.
+
+```dax
+VAR _S = [SLA %]
+RETURN
+    IF ( NOT ISBLANK ( _S ), IF ( _S >= 1, "#006C10", "#C42B2B" ) )
+```
+
+
+## 9. Metas (premissas)
+
+### Meta MTTR Mediana (h)
+
+Premissa do portfólio: mediana de resolução até 24 h (o dataset não traz a meta contratual). Atenção até 2x a meta; crítico acima.
+
+Formato: `0`
+
+```dax
+24
+```
+
+### Meta Reabertura %
+
+Premissa do portfólio: até 2% de incidentes reabertos. Atenção até 3%; crítico acima.
+
+Formato: `0%`
+
+```dax
+0.02
+```
+
+### Meta Reatribuição Média
+
+Premissa do portfólio: até 0,8 reatribuição por incidente. Atenção até 1,0; crítico acima.
+
+Formato: `0.0`
+
+```dax
+0.8
 ```

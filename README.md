@@ -42,7 +42,8 @@ backlog, reabertura, reatribuição entre grupos e uso da base de conhecimento.
 
 ## O relatório
 
-Sete páginas no Power BI Desktop, salvas como **PBIP** (relatório em PBIR e modelo em TMDL, ambos texto e versionados):
+Sete páginas no Power BI Desktop, salvas como **PBIP** (relatório em PBIR e modelo em TMDL, ambos texto e versionados).
+O público são os **gestores das áreas**: toda página tem formatação condicional que mostra, de imediato, o que está na meta e o que pede ação.
 
 | Página | Responde | |
 |---|---|---|
@@ -51,7 +52,7 @@ Sete páginas no Power BI Desktop, salvas como **PBIP** (relatório em PBIR e mo
 | **Fluxo do incidente** | Quanto tempo o chamado passa em cada estado e o custo da espera | [captura](docs/img/03_fluxo_incidente.png) |
 | **Ping-pong** | Pares de grupos com mais trocas e o efeito das reatribuições no SLA e no MTTR | [captura](docs/img/04_ping_pong.png) |
 | **Base de conhecimento** | Uso do artigo e a comparação por categoria (correlação ≠ causa) | [captura](docs/img/05_base_conhecimento.png) |
-| **Detalhe do incidente** | Drill-through: linha do tempo de eventos de um incidente | [captura](docs/img/06_detalhe_incidente.png) |
+| **Detalhe do incidente** | Drill-through (oculta na navegação): linha do tempo de eventos de um incidente | [captura](docs/img/06_detalhe_incidente.png) |
 | **Sobre** | Fonte, método, atualização, limitações e legenda de cores | [captura](docs/img/07_sobre.png) |
 
 <table>
@@ -59,7 +60,7 @@ Sete páginas no Power BI Desktop, salvas como **PBIP** (relatório em PBIR e mo
 <tr><td><img src="docs/img/03_fluxo_incidente.png" alt="Fluxo do incidente"></td><td><img src="docs/img/06_detalhe_incidente.png" alt="Detalhe do incidente"></td></tr>
 </table>
 
-**Modelo semântico:** 50 medidas DAX em 8 pastas de exibição, todas com descrição. O catálogo completo está em
+**Modelo semântico:** 70 medidas DAX em 9 pastas de exibição, todas com descrição. O catálogo completo está em
 [`docs/medidas_dax.md`](docs/medidas_dax.md), gerado a partir do TMDL. Outras escolhas de modelagem:
 medidas implícitas desabilitadas, chaves técnicas ocultas, `dim_date` marcada como tabela de datas e
 ordenação por colunas numéricas (meses, dias, prioridade, estados).
@@ -68,9 +69,36 @@ ordenação por colunas numéricas (meses, dias, prioridade, estados).
 mediana 22,1 h, P90 381,5 h, 17.914 trocas). A consulta mais pesada, o backlog diário com aging,
 roda em **127 ms** no motor do Power BI, bem abaixo do limite de 1 s por visual.
 
-**Design:** uma cor para valor medido (azul), cinza tracejado para a meta e cores de status
-(verde, âmbar, vermelho) sempre acompanhadas de número ou ícone. Não há eixo duplo, e o tema está em
-`pbip/ServiceDesk.Report/StaticResources/RegisteredResources/PortfolioBI.json`.
+**Design:** moldura azul-marinho, tela branca, navegação lateral entre páginas e cards cinza-claro
+sem borda. Azul-marinho (`#274C77`) é o valor medido, cinza tracejado é a meta e azul-aço (`#6096BA`)
+são os títulos. Não há eixo duplo. O relatório inteiro (layout, tema e formatação) é gerado por
+[`tools/gerar_relatorio.py`](tools/gerar_relatorio.py), versionado e reprodutível.
+
+**Formatação condicional para decisão:** verde = na meta, âmbar = atenção, vermelho = crítico. O status
+sempre vem com número, ícone (✔ ▲ ✖) ou rótulo, nunca só pela cor. As regras ficam no DAX (medidas
+`Nível …` e `Cor …`), então mudar uma meta atualiza todas as páginas de uma vez.
+
+| Onde | O que a cor mostra |
+|---|---|
+| Cartões de KPI | Valor e linha de apoio de SLA, MTTR, reabertura e reatribuição contra a meta |
+| Barras de SLA e MTTR | Cada barra pintada pelo próprio status (prioridade, faixa de reatribuição, espera, artigo) |
+| Matriz e tabelas | Fundo da célula de SLA e MTTR; barras de dados no volume fora do SLA e nas trocas |
+| Fluxo do incidente | Estados de espera em âmbar, separados dos estados de atendimento |
+| Detalhe do incidente | Resultado do SLA; intervalos de 24 h ou mais sem atualização (âmbar) e 72 h ou mais (vermelho) |
+
+**Metas de referência:** o dataset não traz as metas contratuais. As metas abaixo são premissas, ajustáveis
+na pasta `9. Metas (premissas)` do modelo:
+
+| Indicador | Meta | Atenção | Crítico |
+|---|---|---|---|
+| SLA | ≥ 80% | até 15 p.p. abaixo | mais de 15 p.p. abaixo |
+| MTTR mediano | ≤ 24 h | até 48 h | acima de 48 h |
+| Reabertura | ≤ 2% | até 3% | acima de 3% |
+| Reatribuição média | ≤ 0,8 | até 1,0 | acima de 1,0 |
+
+**Correção encontrada no caminho:** as taxas (`SLA %`, reabertura, reatribuição etc.) ficavam vazias quando
+o valor real era 0%. Isso escondia justamente os piores casos, como grupos com 0% de SLA em incidentes
+críticos. Agora o numerador soma `+ 0` e o 0% aparece.
 
 ## Status
 
@@ -156,6 +184,7 @@ Depois, abra `pbip/ServiceDesk.pbip` no Power BI Desktop. Em **Transformar dados
 aponte `PastaDados` para a sua pasta `data/processed/` e clique em **Atualizar**.
 
 Para regenerar o catálogo de medidas após editar o modelo: `python tools/gerar_doc_medidas.py`.
+Para regenerar o relatório (layout e formatação), com o Power BI Desktop fechado: `python tools/gerar_relatorio.py`.
 
 ## Estrutura
 
@@ -169,9 +198,10 @@ Para regenerar o catálogo de medidas após editar o modelo: `python tools/gerar
 ├── tests/test_quality.py
 ├── pbip/
 │   ├── ServiceDesk.pbip      # abra este arquivo no Power BI Desktop
-│   ├── ServiceDesk.SemanticModel/   # modelo em TMDL (tabelas, relações, 50 medidas)
+│   ├── ServiceDesk.SemanticModel/   # modelo em TMDL (tabelas, relações, 70 medidas)
 │   └── ServiceDesk.Report/          # relatório em PBIR (7 páginas, tema)
 ├── tools/gerar_doc_medidas.py      # TMDL → docs/medidas_dax.md
+├── tools/gerar_relatorio.py        # gera o relatório PBIR (layout, tema, formatação condicional)
 ├── docs/                     # profiling, qualidade, dicionário, medidas, capturas
 └── data/raw|processed/       # fora do Git (reprodutível)
 ```

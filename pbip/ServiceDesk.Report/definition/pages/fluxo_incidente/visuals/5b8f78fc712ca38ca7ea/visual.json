@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "5b8f78fc712ca38ca7ea",
   "position": {
-    "x": 24,
-    "y": 10,
+    "x": 8,
+    "y": 8,
     "z": 100,
-    "height": 36,
-    "width": 750,
+    "height": 704,
+    "width": 1264,
     "tabOrder": 100
   },
   "visual": {
@@ -19,12 +19,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Fluxo do incidente — onde o chamado espera",
-                    "textStyle": {
-                      "fontSize": "18pt",
-                      "color": "#191919",
-                      "fontFamily": "Segoe UI Semibold"
-                    }
+                    "value": ""
                   }
                 ]
               }
@@ -40,7 +35,25 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FFFFFF'"
+                    }
+                  }
+                }
+              }
+            },
+            "transparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
                 }
               }
             }
@@ -53,7 +66,25 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FFFFFF'"
+                    }
+                  }
+                }
+              }
+            },
+            "radius": {
+              "expr": {
+                "Literal": {
+                  "Value": "18D"
                 }
               }
             }

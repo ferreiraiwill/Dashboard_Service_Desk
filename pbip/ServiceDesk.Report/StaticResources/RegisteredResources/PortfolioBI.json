@@ -1,48 +1,48 @@
 {
-  "name": "Portfolio BI",
+  "name": "Portfolio BI Navy",
   "dataColors": [
-    "#257DE0",
-    "#F47230",
-    "#00B894",
-    "#F2A600",
-    "#EE7FAC",
-    "#008A17",
-    "#6A4CE2",
-    "#EC4647"
+    "#274C77",
+    "#6096BA",
+    "#A3CEF1",
+    "#F3DE8A",
+    "#8C6BB1",
+    "#E39B5B",
+    "#5AA9A0",
+    "#C0504D"
   ],
-  "foreground": "#191919",
-  "foregroundNeutralSecondary": "#666666",
+  "foreground": "#252423",
+  "foregroundNeutralSecondary": "#575555",
   "foregroundNeutralTertiary": "#8A8A8A",
   "background": "#FFFFFF",
-  "backgroundLight": "#F5F6F7",
-  "backgroundNeutral": "#E7E7E7",
-  "tableAccent": "#257DE0",
+  "backgroundLight": "#F4F4F6",
+  "backgroundNeutral": "#E1E4E8",
+  "tableAccent": "#274C77",
   "good": "#0AAC23",
   "neutral": "#FBB315",
   "bad": "#DC3C3D",
-  "maximum": "#0F4A96",
-  "center": "#EFEFEF",
-  "minimum": "#CCE3FD",
+  "maximum": "#274C77",
+  "center": "#E6F0F6",
+  "minimum": "#FFFFFF",
   "textClasses": {
     "callout": {
       "fontSize": 22,
       "fontFace": "Segoe UI Semibold",
-      "color": "#191919"
+      "color": "#252423"
     },
     "title": {
       "fontSize": 11,
-      "fontFace": "Segoe UI Semibold",
-      "color": "#191919"
+      "fontFace": "Segoe UI",
+      "color": "#6096BA"
     },
     "header": {
       "fontSize": 10,
       "fontFace": "Segoe UI Semibold",
-      "color": "#191919"
+      "color": "#274C77"
     },
     "label": {
       "fontSize": 9,
       "fontFace": "Segoe UI",
-      "color": "#666666"
+      "color": "#575555"
     }
   },
   "visualStyles": {
@@ -52,7 +52,7 @@
           {
             "color": {
               "solid": {
-                "color": "#F5F6F7"
+                "color": "#274C77"
               }
             },
             "transparency": 0
@@ -62,7 +62,7 @@
           {
             "color": {
               "solid": {
-                "color": "#F5F6F7"
+                "color": "#274C77"
               }
             },
             "transparency": 0
@@ -77,7 +77,7 @@
             "show": true,
             "color": {
               "solid": {
-                "color": "#FFFFFF"
+                "color": "#F4F4F6"
               }
             },
             "transparency": 0
@@ -88,10 +88,10 @@
             "show": true,
             "color": {
               "solid": {
-                "color": "#E3E5E8"
+                "color": "#F4F4F6"
               }
             },
-            "radius": 8
+            "radius": 14
           }
         ],
         "dropShadow": [
@@ -103,11 +103,24 @@
           {
             "fontColor": {
               "solid": {
-                "color": "#191919"
+                "color": "#6096BA"
               }
             },
             "fontSize": 11,
-            "fontFamily": "Segoe UI Semibold"
+            "fontFamily": "Segoe UI"
+          }
+        ]
+      }
+    },
+    "slicer": {
+      "*": {
+        "selection": [
+          {
+            "selectedColor": {
+              "solid": {
+                "color": "#F3DE8A"
+              }
+            }
           }
         ]
       }

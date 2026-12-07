@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "cdf9b2d1144180104c62",
   "position": {
-    "x": 24,
-    "y": 44,
+    "x": 22,
+    "y": 22,
     "z": 200,
-    "height": 34,
-    "width": 750,
+    "height": 52,
+    "width": 130,
     "tabOrder": 200
   },
   "visual": {
@@ -19,10 +19,22 @@
               {
                 "textRuns": [
                   {
-                    "value": "Incidentes ServiceNow (log real, anonimizado) · meta de SLA: 80% (premissa) · tendências nas 13 semanas completas do período principal (29/02 a 29/05/2016)",
+                    "value": "Service Desk",
                     "textStyle": {
-                      "fontSize": "9pt",
-                      "color": "#666666",
+                      "fontSize": "15pt",
+                      "color": "#274C77",
+                      "fontFamily": "Segoe UI Semibold"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Operação ServiceNow",
+                    "textStyle": {
+                      "fontSize": "8pt",
+                      "color": "#6096BA",
                       "fontFamily": "Segoe UI"
                     }
                   }

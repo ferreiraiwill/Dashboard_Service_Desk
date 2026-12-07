@@ -192,7 +192,7 @@ cultureInfo pt-BR
 			      "State": "Generated",
 			      "Terms": [
 			        {
-			          "Backlog médio diário": {
+			          "Backlog médio/dia": {
 			            "State": "Suggested",
 			            "Source": {
 			              "Type": "External",
@@ -213,7 +213,7 @@ cultureInfo pt-BR
 			      "State": "Generated",
 			      "Terms": [
 			        {
-			          "Reatribuições/incidente": {
+			          "Reatribuição média": {
 			            "State": "Suggested",
 			            "Source": {
 			              "Type": "External",
@@ -422,7 +422,7 @@ cultureInfo pt-BR
 			      "State": "Generated",
 			      "Terms": [
 			        {
-			          "Mediana por passagem de estado (h)": {
+			          "Mediana por passagem (h)": {
 			            "State": "Suggested",
 			            "Source": {
 			              "Type": "External",
@@ -432,7 +432,7 @@ cultureInfo pt-BR
 			          }
 			        },
 			        {
-			          "Mediana por passagem (h)": {
+			          "Mediana por passagem de estado (h)": {
 			            "State": "Suggested",
 			            "Source": {
 			              "Type": "External",
@@ -516,16 +516,6 @@ cultureInfo pt-BR
 			      "State": "Generated",
 			      "Terms": [
 			        {
-			          "Trocas": {
-			            "State": "Suggested",
-			            "Source": {
-			              "Type": "External",
-			              "Agent": "PowerBI.VisualColumnRename"
-			            },
-			            "Weight": 0.9
-			          }
-			        },
-			        {
 			          "Trocas de grupo": {
 			            "State": "Suggested",
 			            "Source": {
@@ -536,7 +526,7 @@ cultureInfo pt-BR
 			          }
 			        },
 			        {
-			          "Trocas de grupo no log": {
+			          "Trocas": {
 			            "State": "Suggested",
 			            "Source": {
 			              "Type": "External",
@@ -557,7 +547,7 @@ cultureInfo pt-BR
 			      "State": "Generated",
 			      "Terms": [
 			        {
-			          "SLA % dos incidentes": {
+			          "SLA %": {
 			            "State": "Suggested",
 			            "Source": {
 			              "Type": "External",
@@ -641,7 +631,7 @@ cultureInfo pt-BR
 			      "State": "Generated",
 			      "Terms": [
 			        {
-			          "% com artigo": {
+			          "Incidentes com artigo": {
 			            "State": "Suggested",
 			            "Source": {
 			              "Type": "External",
@@ -651,7 +641,7 @@ cultureInfo pt-BR
 			          }
 			        },
 			        {
-			          "Incidentes com artigo": {
+			          "% com artigo": {
 			            "State": "Suggested",
 			            "Source": {
 			              "Type": "External",
@@ -693,7 +683,7 @@ cultureInfo pt-BR
 			      "State": "Generated",
 			      "Terms": [
 			        {
-			          "MTTR med. com (h)": {
+			          "MTTR med. c/ artigo (h)": {
 			            "State": "Suggested",
 			            "Source": {
 			              "Type": "External",
@@ -703,7 +693,7 @@ cultureInfo pt-BR
 			          }
 			        },
 			        {
-			          "MTTR mediano com artigo (h)": {
+			          "MTTR med. com (h)": {
 			            "State": "Suggested",
 			            "Source": {
 			              "Type": "External",
@@ -724,7 +714,7 @@ cultureInfo pt-BR
 			      "State": "Generated",
 			      "Terms": [
 			        {
-			          "MTTR med. sem (h)": {
+			          "MTTR med. s/ artigo (h)": {
 			            "State": "Suggested",
 			            "Source": {
 			              "Type": "External",
@@ -734,7 +724,7 @@ cultureInfo pt-BR
 			          }
 			        },
 			        {
-			          "MTTR mediano sem artigo (h)": {
+			          "MTTR med. sem (h)": {
 			            "State": "Suggested",
 			            "Source": {
 			              "Type": "External",
@@ -776,7 +766,7 @@ cultureInfo pt-BR
 			      "State": "Generated",
 			      "Terms": [
 			        {
-			          "Horas até a resolução": {
+			          "Horas até resolver": {
 			            "State": "Suggested",
 			            "Source": {
 			              "Type": "External",
