@@ -1,0 +1,63 @@
+/// Fato de trocas de grupo: 1 linha por troca entre eventos consecutivos (origem → destino).
+table fact_reassignment
+	lineageTag: 73b3b6bd-a492-5010-8055-65a595db8e9f
+
+	column reassignment_key
+		dataType: int64
+		isHidden
+		isKey
+		lineageTag: ef5ee38f-babd-518a-83c0-cde4387f3f8d
+		summarizeBy: none
+		sourceColumn: reassignment_key
+
+		annotation SummarizationSetBy = User
+
+	column incident_number
+		dataType: string
+		isHidden
+		lineageTag: 19e3a9b9-e2ca-50cd-8f8f-a8928fd6cd17
+		summarizeBy: none
+		sourceColumn: incident_number
+
+		annotation SummarizationSetBy = User
+
+	column from_group_key
+		dataType: int64
+		isHidden
+		lineageTag: d7a789f4-5977-52ec-aa01-003f1f93a7bc
+		summarizeBy: none
+		sourceColumn: from_group_key
+
+		annotation SummarizationSetBy = User
+
+	column to_group_key
+		dataType: int64
+		isHidden
+		lineageTag: 0a34e554-7f9b-50ef-82b4-6c9f148871c4
+		summarizeBy: none
+		sourceColumn: to_group_key
+
+		annotation SummarizationSetBy = User
+
+	/// Momento da troca.
+	column reassigned_at
+		dataType: dateTime
+		formatString: dd/MM/yyyy HH:mm
+		lineageTag: 9c1d7f8c-0605-5958-8738-b3041f924216
+		summarizeBy: none
+		sourceColumn: reassigned_at
+
+		annotation SummarizationSetBy = User
+
+	partition fact_reassignment = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document ( File.Contents ( PastaDados & "fact_reassignment.parquet" ) ),
+				    Colunas = Table.SelectColumns ( Fonte, {"reassignment_key", "incident_number", "from_group_key", "to_group_key", "reassigned_at"} ),
+				    Tipos = Table.TransformColumnTypes ( Colunas, {{"reassignment_key", Int64.Type}, {"incident_number", type text}, {"from_group_key", Int64.Type}, {"to_group_key", Int64.Type}, {"reassigned_at", type datetime}} )
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table
+

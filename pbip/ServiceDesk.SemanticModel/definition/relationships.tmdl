@@ -1,0 +1,72 @@
+relationship 63f60f99-7fe8-5330-a402-849a54dfd3b5
+	fromColumn: fact_incident.opened_date
+	toColumn: dim_date.date
+
+relationship 4998e1c2-67d5-5aa8-8b86-ec13823fb5fd
+	isActive: false
+	fromColumn: fact_incident.resolved_date
+	toColumn: dim_date.date
+
+relationship eda7ee5e-e4f8-56ac-8961-28080f71df44
+	isActive: false
+	fromColumn: fact_incident.closed_date
+	toColumn: dim_date.date
+
+relationship 6bf6c253-fe91-573f-a998-ad239ce417dd
+	isActive: false
+	fromColumn: fact_incident.backlog_exit_date
+	toColumn: dim_date.date
+
+relationship cf430cac-8a99-5946-85a8-7f9f2c9dcb53
+	fromColumn: fact_incident.priority_key
+	toColumn: dim_priority.priority_key
+
+relationship 6bd3c595-5d64-57a8-8ad7-f720a85b0b04
+	fromColumn: fact_incident.category_key
+	toColumn: dim_category.category_key
+
+relationship 9ff244b1-22ce-55b1-a22c-304364b8f8eb
+	fromColumn: fact_incident.ci_key
+	toColumn: dim_ci.ci_key
+
+relationship 5fb87fb7-2719-5977-adf5-7e1d8e32c4cb
+	fromColumn: fact_incident.channel_key
+	toColumn: dim_channel.channel_key
+
+relationship 75704f3b-2625-5aea-a548-7c8d1856563f
+	fromColumn: fact_incident.location_key
+	toColumn: dim_location.location_key
+
+relationship edb812a5-4a07-5fb1-b9b9-8fbea0f78d7c
+	fromColumn: fact_incident.group_key
+	toColumn: dim_group.group_key
+
+relationship a8d5af56-cd07-5267-984e-a3bb9a8b8ce0
+	isActive: false
+	fromColumn: fact_incident.first_group_key
+	toColumn: dim_group.group_key
+
+relationship 1c7cbd2f-f88c-5224-944e-4b4c64c6faf8
+	fromColumn: fact_incident.analyst_key
+	toColumn: dim_analyst.analyst_key
+
+relationship f1da20e0-eef7-55f8-b093-68b75977fcf8
+	fromColumn: fact_incident_event.incident_number
+	toColumn: fact_incident.incident_number
+
+relationship 5f6624f9-0676-51e9-b4e5-27361936dfc4
+	fromColumn: fact_incident_event.state_key
+	toColumn: dim_state.state_key
+
+relationship f4bfd9cc-bb94-543c-9456-fa5fb110fb4a
+	fromColumn: fact_reassignment.incident_number
+	toColumn: fact_incident.incident_number
+
+relationship ffb05a27-73bf-5304-8cae-abf749afb72e
+	fromColumn: fact_reassignment.from_group_key
+	toColumn: dim_group_origem.group_key
+
+relationship e5172ef9-8c88-5254-9299-d71ed25a2b22
+	fromColumn: fact_reassignment.to_group_key
+	toColumn: dim_group_destino.group_key
+

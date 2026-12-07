@@ -39,6 +39,11 @@ Construída a partir da **última versão** de cada `number` (maior `sys_mod_cou
 | `has_resolution` | booleano | Possui `resolved_at` | calculado |
 | `is_outlier_p99` | booleano | `resolution_hours` acima do percentil 99 | calculado |
 | `is_main_period` | booleano | Aberto antes de 01/06/2016 (98% do volume) | calculado |
+| `backlog_exit_date` | data | Saída do backlog: `resolved_at` ou, se nulo, `closed_at` | calculado |
+| `status_sla` | texto | "Dentro do SLA" / "Fora do SLA" (rótulo para eixos) | `made_sla` |
+| `uso_base_conhecimento` | texto | "Com artigo" / "Sem artigo" | `knowledge` |
+| `passou_por_espera` | texto | "Passou por espera" / "Sem espera" | `had_waiting_state` |
+| `faixa_reatribuicao` / `faixa_reatribuicao_ordem` | texto / inteiro | Faixa de reatribuições (0, 1, 2 a 3, 4 ou mais) e ordem de exibição | `reassignment_count` |
 | `closed_code`, `resolved_by`, `caller_id`, `opened_by`, `problem_id`, `rfc`, `vendor`, `caused_by`, `notify` | texto | Atributos degenerados da origem | homônimos |
 
 ### `fact_incident_event` — 1 linha por atualização (141.712)
@@ -51,6 +56,7 @@ Construída a partir da **última versão** de cada `number` (maior `sys_mod_cou
 | `sys_mod_count` | inteiro | Contador de modificações da origem |
 | `state_key` | inteiro | FK → `dim_state` |
 | `group_key` / `analyst_key` | inteiro | Grupo e analista no momento do evento |
+| `event_group_name` / `event_analyst_name` | texto | Nomes desnormalizados para a linha do tempo (não se relacionam com `dim_group`, para evitar caminho ambíguo) |
 | `updated_at` / `updated_date` | data-hora / data | Momento do evento (`sys_updated_at`) |
 | `updated_by` | texto | Usuário que atualizou |
 | `next_updated_at` | data-hora | Momento do próximo evento do mesmo incidente |
@@ -74,9 +80,12 @@ A atribuição inicial (sem grupo → grupo) não conta como troca.
 
 ## Dimensões
 
+No modelo Power BI, `dim_group` também é carregada como **`dim_group_origem`** e **`dim_group_destino`**
+(cópias role-playing), ligadas a `fact_reassignment` para a matriz origem × destino.
+
 | Tabela | Linhas | Colunas | Observação |
 |---|---:|---|---|
-| `dim_date` | 731 | `date` (PK), `date_key`, `year`, `quarter`, `quarter_label`, `month_number`, `month_name`, `month_year_label`, `year_month_sort`, `month_start`, `week_start`, `iso_year_week`, `week_label`, `weekday_number`, `weekday_name`, `is_weekend`, `day_of_month` | 2016-01-01 a 2017-12-31, contínua; semana começa na segunda |
+| `dim_date` | 731 | `date` (PK), `date_key`, `year`, `quarter`, `quarter_label`, `month_number`, `month_name`, `month_year_label`, `year_month_sort`, `month_start`, `week_start`, `iso_year_week`, `week_label`, `weekday_number`, `weekday_name`, `is_weekend`, `day_of_month`, `is_main_period` | 2016-01-01 a 2017-12-31, contínua; semana começa na segunda; `is_main_period` = 13 semanas completas (29/02 a 29/05/2016) |
 | `dim_group` | 79 | `group_key`, `group_name` | Grupos de atendimento |
 | `dim_analyst` | 235 | `analyst_key`, `analyst_name` | Analistas (`assigned_to`) |
 | `dim_category` | 2.092 | `category_key`, `category`, `subcategory`, `symptom` | Hierarquia categoria → subcategoria → sintoma |

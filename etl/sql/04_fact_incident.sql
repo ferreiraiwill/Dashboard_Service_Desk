@@ -69,6 +69,20 @@ SELECT
     b.resolution_hours,
     b.close_lag_hours,
     (b.resolved_at IS NOT NULL)                    AS has_resolution,
+    -- Saída do backlog: resolução; sem resolved_at (1.556 casos), usa o fechamento.
+    CAST(COALESCE(b.resolved_at, b.closed_at) AS DATE) AS backlog_exit_date,
+    -- Rótulos para eixos de gráfico (evita True/False no relatório)
+    CASE WHEN b.made_sla THEN 'Dentro do SLA' ELSE 'Fora do SLA' END AS status_sla,
+    CASE WHEN b.knowledge THEN 'Com artigo' ELSE 'Sem artigo' END   AS uso_base_conhecimento,
+    CASE WHEN b.had_waiting_state THEN 'Passou por espera' ELSE 'Sem espera' END AS passou_por_espera,
+    CASE WHEN b.reassignment_count = 0 THEN '0'
+         WHEN b.reassignment_count = 1 THEN '1'
+         WHEN b.reassignment_count <= 3 THEN '2 a 3'
+         ELSE '4 ou mais' END                      AS faixa_reatribuicao,
+    CAST(CASE WHEN b.reassignment_count = 0 THEN 1
+         WHEN b.reassignment_count = 1 THEN 2
+         WHEN b.reassignment_count <= 3 THEN 3
+         ELSE 4 END AS INTEGER)                    AS faixa_reatribuicao_ordem,
     COALESCE(b.resolution_hours > p99.v, false)    AS is_outlier_p99,
     (b.opened_at < TIMESTAMP '2016-06-01')         AS is_main_period,
     -- Atributos degenerados (sem dimensão própria)

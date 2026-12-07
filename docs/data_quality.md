@@ -1,8 +1,8 @@
 # Qualidade de dados — Projeto 1 (Service Desk)
 
-> Gerado por `etl/01_servicenow.py` em 2026-12-07 11:17. Reexecute o ETL para atualizar. Os mesmos testes rodam no `pytest`.
+> Gerado por `etl/01_servicenow.py` em 2026-12-07 11:36. Reexecute o ETL para atualizar. Os mesmos testes rodam no `pytest`.
 
-**Resultado: 50/50 testes aprovados.**
+**Resultado: 53/53 testes aprovados.**
 
 ## Testes
 
@@ -36,6 +36,7 @@
 | Integridade referencial | fact_incident.opened_date → dim_date.date | 0 | ✅ |
 | Integridade referencial | fact_incident.resolved_date → dim_date.date | 0 | ✅ |
 | Integridade referencial | fact_incident.closed_date → dim_date.date | 0 | ✅ |
+| Integridade referencial | fact_incident.backlog_exit_date → dim_date.date | 0 | ✅ |
 | Integridade referencial | fact_incident_event.incident_number → fact_incident.incident_number | 0 | ✅ |
 | Integridade referencial | fact_incident_event.state_key → dim_state.state_key | 0 | ✅ |
 | Integridade referencial | fact_incident_event.group_key → dim_group.group_key | 0 | ✅ |
@@ -54,6 +55,8 @@
 | Datas | Somente o último evento tem duração nula | 0 | ✅ |
 | Datas | dim_date contínua (sem dias faltando) | 0 | ✅ |
 | Negócio | resolution_hours nulo somente quando não há resolved_at | 0 | ✅ |
+| Negócio | Saída do backlog preenchida e nunca antes da abertura | 0 | ✅ |
+| Negócio | Rótulos de faixa coerentes com os contadores | 0 | ✅ |
 | Negócio | made_sla sempre preenchido | 0 | ✅ |
 | Negócio | Contadores não negativos | 0 | ✅ |
 | Negócio | Outliers (> P99) ≈ 1% dos incidentes resolvidos | 0 | ✅ |
@@ -63,8 +66,8 @@
 
 | Tabela | Linhas | Tamanho (KB) |
 |---|---:|---:|
-| `fact_incident` | 24,918 | 777 |
-| `fact_incident_event` | 141,712 | 2,107 |
+| `fact_incident` | 24,918 | 822 |
+| `fact_incident_event` | 141,712 | 2,234 |
 | `fact_reassignment` | 17,914 | 185 |
 | `dim_date` | 731 | 10 |
 | `dim_group` | 79 | 1 |
@@ -111,6 +114,12 @@ Nulos esperados: datas de resolução (incidentes fechados sem `resolved_at` na 
 | `resolution_hours` | 1,556 | 6.2% |
 | `close_lag_hours` | 1,556 | 6.2% |
 | `has_resolution` | 0 | 0.0% |
+| `backlog_exit_date` | 0 | 0.0% |
+| `status_sla` | 0 | 0.0% |
+| `uso_base_conhecimento` | 0 | 0.0% |
+| `passou_por_espera` | 0 | 0.0% |
+| `faixa_reatribuicao` | 0 | 0.0% |
+| `faixa_reatribuicao_ordem` | 0 | 0.0% |
 | `is_outlier_p99` | 0 | 0.0% |
 | `is_main_period` | 0 | 0.0% |
 | `closed_code` | 107 | 0.4% |

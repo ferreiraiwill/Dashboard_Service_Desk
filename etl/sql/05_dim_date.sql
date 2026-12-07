@@ -40,6 +40,9 @@ SELECT
     isodow(date)                                                     AS weekday_number,
     ['segunda','terça','quarta','quinta','sexta','sábado','domingo'][isodow(date)] AS weekday_name,
     (isodow(date) >= 6)                                              AS is_weekend,
-    day(date)                                                        AS day_of_month
+    day(date)                                                        AS day_of_month,
+    -- Recorte com volume representativo: 13 semanas completas (seg 29/02 a dom 29/05/2016),
+    -- usado nas tendências semanais/diárias para não exibir semana parcial.
+    (date BETWEEN DATE '2016-02-29' AND DATE '2016-05-29')           AS is_main_period
 FROM days
 ORDER BY date;

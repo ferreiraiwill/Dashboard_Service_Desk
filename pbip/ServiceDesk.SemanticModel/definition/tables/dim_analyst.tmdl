@@ -1,0 +1,35 @@
+/// Analistas (assigned_to, anonimizados).
+table dim_analyst
+	lineageTag: 09be3dbb-8999-567f-9eae-8124ff728cc9
+
+	column analyst_key
+		dataType: int64
+		isHidden
+		isKey
+		lineageTag: aa2ec299-dbff-58ca-a977-b74c5b5adc7f
+		summarizeBy: none
+		sourceColumn: analyst_key
+
+		annotation SummarizationSetBy = User
+
+	/// Analista responsável.
+	column analyst_name
+		dataType: string
+		lineageTag: fbdd81d5-e0a8-5f99-9d88-8e60a3ac796c
+		summarizeBy: none
+		sourceColumn: analyst_name
+
+		annotation SummarizationSetBy = User
+
+	partition dim_analyst = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document ( File.Contents ( PastaDados & "dim_analyst.parquet" ) ),
+				    Colunas = Table.SelectColumns ( Fonte, {"analyst_key", "analyst_name"} ),
+				    Tipos = Table.TransformColumnTypes ( Colunas, {{"analyst_key", Int64.Type}, {"analyst_name", type text}} )
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,68 @@
+/// Categoria → subcategoria → sintoma.
+table dim_category
+	lineageTag: 042eca19-b462-5ad1-bf6b-c4ad598dac99
+
+	column category_key
+		dataType: int64
+		isHidden
+		isKey
+		lineageTag: 73a3adaa-37b3-516a-94cd-641c38687bd3
+		summarizeBy: none
+		sourceColumn: category_key
+
+		annotation SummarizationSetBy = User
+
+	/// Categoria.
+	column category
+		dataType: string
+		lineageTag: 91e9bb04-ef0f-51fa-8b28-12d27e37e374
+		summarizeBy: none
+		sourceColumn: category
+
+		annotation SummarizationSetBy = User
+
+	/// Subcategoria.
+	column subcategory
+		dataType: string
+		lineageTag: 26d8d803-ea31-5b9a-88a3-b240a9957006
+		summarizeBy: none
+		sourceColumn: subcategory
+
+		annotation SummarizationSetBy = User
+
+	/// Sintoma.
+	column symptom
+		dataType: string
+		lineageTag: 4fcb91e1-f3cb-558a-9aa3-b9d3a729be1e
+		summarizeBy: none
+		sourceColumn: symptom
+
+		annotation SummarizationSetBy = User
+
+	hierarchy Categoria
+		lineageTag: 4791ddc0-5156-56c5-a16c-d2718c70b777
+
+		level Categoria
+			lineageTag: 76af238f-f147-5137-aadb-89708f349109
+			column: category
+
+		level Subcategoria
+			lineageTag: ddb51f13-6851-5d6b-8eea-870ba3c4a686
+			column: subcategory
+
+		level Sintoma
+			lineageTag: 761edb27-9024-5296-b3bd-7b3f2d136640
+			column: symptom
+
+	partition dim_category = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document ( File.Contents ( PastaDados & "dim_category.parquet" ) ),
+				    Colunas = Table.SelectColumns ( Fonte, {"category_key", "category", "subcategory", "symptom"} ),
+				    Tipos = Table.TransformColumnTypes ( Colunas, {{"category_key", Int64.Type}, {"category", type text}, {"subcategory", type text}, {"symptom", type text}} )
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table
+

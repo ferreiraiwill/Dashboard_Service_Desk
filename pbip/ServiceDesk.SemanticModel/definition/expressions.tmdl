@@ -1,0 +1,6 @@
+/// Pasta com os Parquet gerados pelo ETL (etl/01_servicenow.py). Ajuste ao clonar o repositório.
+expression PastaDados = "C:\Users\ferre\OneDrive\Desktop\Power BI\00. Portfólio\Datasets\1. Operação de Service Desk\data\processed\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 44449005-0287-5e58-a10d-56cc0dcb82d0
+
+	annotation PBI_ResultType = Text
+

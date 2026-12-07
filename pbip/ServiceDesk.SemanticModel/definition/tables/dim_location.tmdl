@@ -1,0 +1,35 @@
+/// Local (anonimizado).
+table dim_location
+	lineageTag: bc17904f-d741-5083-b566-3f3497e83fea
+
+	column location_key
+		dataType: int64
+		isHidden
+		isKey
+		lineageTag: 1efdba12-eabb-5c71-91c7-a072e574fe85
+		summarizeBy: none
+		sourceColumn: location_key
+
+		annotation SummarizationSetBy = User
+
+	/// Local.
+	column location_name
+		dataType: string
+		lineageTag: b5b2e5f5-a9cc-529b-a95e-3426180867a1
+		summarizeBy: none
+		sourceColumn: location_name
+
+		annotation SummarizationSetBy = User
+
+	partition dim_location = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document ( File.Contents ( PastaDados & "dim_location.parquet" ) ),
+				    Colunas = Table.SelectColumns ( Fonte, {"location_key", "location_name"} ),
+				    Tipos = Table.TransformColumnTypes ( Colunas, {{"location_key", Int64.Type}, {"location_name", type text}} )
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table
+

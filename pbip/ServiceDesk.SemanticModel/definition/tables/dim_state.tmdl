@@ -1,0 +1,72 @@
+/// Estados do ciclo de vida do incidente, com fase e ordem.
+table dim_state
+	lineageTag: 07998acb-c555-5cd9-be51-55ad085c7fb1
+
+	column state_key
+		dataType: int64
+		isHidden
+		isKey
+		lineageTag: 2ccdd544-379c-5abd-a6fa-38ce1d2dcb8d
+		summarizeBy: none
+		sourceColumn: state_key
+
+		annotation SummarizationSetBy = User
+
+	/// Estado (PT).
+	column estado
+		dataType: string
+		lineageTag: 74ede8e3-1038-5a91-a925-f3656a0eadef
+		summarizeBy: none
+		sourceColumn: estado
+		sortByColumn: state_order
+
+		annotation SummarizationSetBy = User
+
+	/// Aberto, Em espera, Resolvido, Fechado ou Inválido.
+	column fase
+		dataType: string
+		lineageTag: deab27f0-f282-5edd-a137-11258a06060f
+		summarizeBy: none
+		sourceColumn: fase
+
+		annotation SummarizationSetBy = User
+
+	/// Estado original do ServiceNow.
+	column incident_state
+		dataType: string
+		lineageTag: 8170a758-af3e-58bd-9f33-3dd87eb7b9b9
+		summarizeBy: none
+		sourceColumn: incident_state
+
+		annotation SummarizationSetBy = User
+
+	column is_waiting
+		dataType: boolean
+		isHidden
+		lineageTag: 459119a9-e245-5472-92ce-6bfc0b3c06c8
+		summarizeBy: none
+		sourceColumn: is_waiting
+
+		annotation SummarizationSetBy = User
+
+	column state_order
+		dataType: int64
+		isHidden
+		lineageTag: 9e2c584e-f625-51c1-97c8-af25a3194ce0
+		summarizeBy: none
+		sourceColumn: state_order
+
+		annotation SummarizationSetBy = User
+
+	partition dim_state = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document ( File.Contents ( PastaDados & "dim_state.parquet" ) ),
+				    Colunas = Table.SelectColumns ( Fonte, {"state_key", "estado", "fase", "incident_state", "is_waiting", "state_order"} ),
+				    Tipos = Table.TransformColumnTypes ( Colunas, {{"state_key", Int64.Type}, {"estado", type text}, {"fase", type text}, {"incident_state", type text}, {"is_waiting", type logical}, {"state_order", Int64.Type}} )
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table
+

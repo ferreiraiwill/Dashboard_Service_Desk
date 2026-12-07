@@ -1,0 +1,44 @@
+/// Canal de abertura.
+table dim_channel
+	lineageTag: 7b5ca0a8-d04a-550f-bcb4-f646d42b1ca3
+
+	column channel_key
+		dataType: int64
+		isHidden
+		isKey
+		lineageTag: 210bf863-8df7-5e03-bf67-9b00f9fe387b
+		summarizeBy: none
+		sourceColumn: channel_key
+
+		annotation SummarizationSetBy = User
+
+	/// Canal de abertura.
+	column canal
+		dataType: string
+		lineageTag: fe5dce86-c7bb-54cb-a81b-8ccc392d2c6c
+		summarizeBy: none
+		sourceColumn: canal
+
+		annotation SummarizationSetBy = User
+
+	column contact_type
+		dataType: string
+		isHidden
+		lineageTag: 34d4ff0b-75c9-5ccd-b078-6dff6705a3eb
+		summarizeBy: none
+		sourceColumn: contact_type
+
+		annotation SummarizationSetBy = User
+
+	partition dim_channel = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document ( File.Contents ( PastaDados & "dim_channel.parquet" ) ),
+				    Colunas = Table.SelectColumns ( Fonte, {"channel_key", "canal", "contact_type"} ),
+				    Tipos = Table.TransformColumnTypes ( Colunas, {{"channel_key", Int64.Type}, {"canal", type text}, {"contact_type", type text}} )
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,35 @@
+/// Grupos de atendimento (anonimizados). -1 = Não informado.
+table dim_group
+	lineageTag: 7735be4f-3e88-5fc7-b334-ec6b8d9506d2
+
+	column group_key
+		dataType: int64
+		isHidden
+		isKey
+		lineageTag: ebb45f7b-81c1-5b45-82b4-d06665a1994e
+		summarizeBy: none
+		sourceColumn: group_key
+
+		annotation SummarizationSetBy = User
+
+	/// Grupo de atendimento.
+	column group_name
+		dataType: string
+		lineageTag: 86f9a0d8-80ca-5898-8665-c733ac0c9e4f
+		summarizeBy: none
+		sourceColumn: group_name
+
+		annotation SummarizationSetBy = User
+
+	partition dim_group = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document ( File.Contents ( PastaDados & "dim_group.parquet" ) ),
+				    Colunas = Table.SelectColumns ( Fonte, {"group_key", "group_name"} ),
+				    Tipos = Table.TransformColumnTypes ( Colunas, {{"group_key", Int64.Type}, {"group_name", type text}} )
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table
+

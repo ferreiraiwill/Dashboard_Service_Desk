@@ -1,0 +1,35 @@
+/// Item de configuração (cmdb_ci). 99,7% não informado na origem.
+table dim_ci
+	lineageTag: 735c5ab7-9615-5d89-91d4-f8b84d68e82c
+
+	column ci_key
+		dataType: int64
+		isHidden
+		isKey
+		lineageTag: ef339ded-3941-5b7c-9e3b-68b15b8c139f
+		summarizeBy: none
+		sourceColumn: ci_key
+
+		annotation SummarizationSetBy = User
+
+	/// Item de configuração.
+	column ci_name
+		dataType: string
+		lineageTag: ad214141-5d65-59ad-9563-93ef67c18f0f
+		summarizeBy: none
+		sourceColumn: ci_name
+
+		annotation SummarizationSetBy = User
+
+	partition dim_ci = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document ( File.Contents ( PastaDados & "dim_ci.parquet" ) ),
+				    Colunas = Table.SelectColumns ( Fonte, {"ci_key", "ci_name"} ),
+				    Tipos = Table.TransformColumnTypes ( Colunas, {{"ci_key", Int64.Type}, {"ci_name", type text}} )
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,36 @@
+/// Cópia role-playing de dim_group para o grupo de DESTINO das trocas (fact_reassignment).
+table dim_group_destino
+	lineageTag: c2b2963f-356d-5e97-8bcc-d3bf905f2b8c
+
+	column group_key
+		dataType: int64
+		isHidden
+		isKey
+		lineageTag: 5fdb2348-ee13-5da8-b2a9-0490dfadd9c5
+		summarizeBy: none
+		sourceColumn: group_key
+
+		annotation SummarizationSetBy = User
+
+	/// Grupo que recebeu o incidente.
+	column grupo_destino
+		dataType: string
+		lineageTag: 8d04e9fc-1529-58bf-8451-cd8173cdc3f8
+		summarizeBy: none
+		sourceColumn: grupo_destino
+
+		annotation SummarizationSetBy = User
+
+	partition dim_group_destino = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document ( File.Contents ( PastaDados & "dim_group.parquet" ) ),
+				    Colunas = Table.SelectColumns ( Fonte, {"group_key", "group_name"} ),
+				    Renomeadas = Table.RenameColumns ( Colunas, {{"group_name", "grupo_destino"}} ),
+				    Tipos = Table.TransformColumnTypes ( Renomeadas, {{"group_key", Int64.Type}, {"grupo_destino", type text}} )
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table
+

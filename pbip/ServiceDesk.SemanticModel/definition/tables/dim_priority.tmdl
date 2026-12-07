@@ -1,0 +1,63 @@
+/// Matriz impacto × urgência → prioridade (rótulos em português).
+table dim_priority
+	lineageTag: 39c139be-6b38-5bd2-8d39-824749256d03
+
+	column priority_key
+		dataType: int64
+		isHidden
+		isKey
+		lineageTag: c435a500-572e-55c0-8eec-a92a251562c4
+		summarizeBy: none
+		sourceColumn: priority_key
+
+		annotation SummarizationSetBy = User
+
+	/// Prioridade calculada.
+	column prioridade
+		dataType: string
+		lineageTag: 6efb035d-0714-54be-9d22-6f385b161cf6
+		summarizeBy: none
+		sourceColumn: prioridade
+		sortByColumn: priority_order
+
+		annotation SummarizationSetBy = User
+
+	/// Impacto.
+	column impacto
+		dataType: string
+		lineageTag: e9dfff02-b1a1-5686-9728-b013dd4e0bbf
+		summarizeBy: none
+		sourceColumn: impacto
+
+		annotation SummarizationSetBy = User
+
+	/// Urgência.
+	column urgencia
+		dataType: string
+		lineageTag: de677e45-768d-57ca-8810-29c08e63dc66
+		summarizeBy: none
+		sourceColumn: urgencia
+
+		annotation SummarizationSetBy = User
+
+	column priority_order
+		dataType: int64
+		isHidden
+		lineageTag: d315f767-8ed0-5e22-86d5-28c75c9420e8
+		summarizeBy: none
+		sourceColumn: priority_order
+
+		annotation SummarizationSetBy = User
+
+	partition dim_priority = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document ( File.Contents ( PastaDados & "dim_priority.parquet" ) ),
+				    Colunas = Table.SelectColumns ( Fonte, {"priority_key", "prioridade", "impacto", "urgencia", "priority_order"} ),
+				    Tipos = Table.TransformColumnTypes ( Colunas, {{"priority_key", Int64.Type}, {"prioridade", type text}, {"impacto", type text}, {"urgencia", type text}, {"priority_order", Int64.Type}} )
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table
+

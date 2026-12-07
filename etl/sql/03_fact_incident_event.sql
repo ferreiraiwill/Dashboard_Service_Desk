@@ -23,6 +23,10 @@ SELECT
     COALESCE(s.state_key, -1)                                      AS state_key,
     COALESCE(g.group_key, -1)                                      AS group_key,
     COALESCE(a.analyst_key, -1)                                    AS analyst_key,
+    -- Nomes desnormalizados para a linha do tempo (o grupo do evento não se relaciona
+    -- com dim_group no modelo, para evitar caminho ambíguo via fact_incident).
+    COALESCE(o.assignment_group, 'Não informado')                  AS event_group_name,
+    COALESCE(o.assigned_to, 'Não informado')                       AS event_analyst_name,
     o.sys_updated_at                                               AS updated_at,
     CAST(o.sys_updated_at AS DATE)                                 AS updated_date,
     o.sys_updated_by                                               AS updated_by,

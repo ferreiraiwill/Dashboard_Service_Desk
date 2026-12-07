@@ -1,0 +1,379 @@
+/// Tabela de medidas explícitas, organizadas em pastas de exibição numeradas.
+table _Medidas
+	lineageTag: 5496f7bf-1470-5bac-a519-4d0607bd5e44
+
+	/// Quantidade de incidentes. Pela relação ativa, o filtro de data aplica a data de ABERTURA.
+	measure Incidentes = COUNTROWS ( fact_incident )
+		formatString: #,0
+		displayFolder: 1. Volume
+		lineageTag: 8ff0effe-6d2f-56da-9d35-b526acdf47cd
+
+	/// Incidentes pela data de RESOLUÇÃO (ativa a relação inativa resolved_date → dim_date).
+	measure 'Incidentes Resolvidos' =
+			CALCULATE (
+			    [Incidentes],
+			    USERELATIONSHIP ( fact_incident[resolved_date], dim_date[date] ),
+			    NOT ISBLANK ( fact_incident[resolved_date] )
+			)
+		formatString: #,0
+		displayFolder: 1. Volume
+		lineageTag: e07d369c-82e0-5d18-82f5-194e270ba6fe
+
+	/// Incidentes pela data de FECHAMENTO (relação inativa closed_date → dim_date).
+	measure 'Incidentes Fechados' =
+			CALCULATE (
+			    [Incidentes],
+			    USERELATIONSHIP ( fact_incident[closed_date], dim_date[date] )
+			)
+		formatString: #,0
+		displayFolder: 1. Volume
+		lineageTag: 34d3e694-4b0c-5d82-a14d-f27b46c337c3
+
+	/// Incidentes que cumpriram o SLA (made_sla da última versão).
+	measure 'Incidentes no SLA' = CALCULATE ( [Incidentes], fact_incident[made_sla] = TRUE () )
+		formatString: #,0
+		displayFolder: 2. SLA
+		lineageTag: 6cb7ae95-6960-50c9-96d8-7e8d5071b10a
+
+	/// Incidentes que violaram o SLA.
+	measure 'Incidentes Fora do SLA' = CALCULATE ( [Incidentes], fact_incident[made_sla] = FALSE () )
+		formatString: #,0
+		displayFolder: 2. SLA
+		lineageTag: 8f763902-7657-59a4-800a-3bb50770c107
+
+	/// Percentual de incidentes que cumpriram o SLA.
+	measure 'SLA %' = DIVIDE ( [Incidentes no SLA], [Incidentes] )
+		formatString: 0.0%
+		displayFolder: 2. SLA
+		lineageTag: 8ce5fb87-e659-5c13-a664-fe068283867a
+
+	/// Meta de SLA adotada como premissa do portfólio (o dataset não informa a meta contratual).
+	measure 'Meta SLA %' = 0.80
+		formatString: 0%
+		displayFolder: 2. SLA
+		lineageTag: fa75e594-e913-5198-aaab-c009e0bdcfbb
+
+	/// Diferença entre o SLA e a meta, em pontos percentuais.
+	measure 'SLA vs Meta (p.p.)' = IF ( NOT ISBLANK ( [SLA %] ), ( [SLA %] - [Meta SLA %] ) * 100 )
+		formatString: +0.0;-0.0;0.0
+		displayFolder: 2. SLA
+		lineageTag: 80792aed-44b1-51ed-90ec-9a178e3f4459
+
+	/// Tempo médio de resolução (abertura → resolução), em horas. Sensível a outliers: ver a mediana.
+	measure 'MTTR (h)' = AVERAGE ( fact_incident[resolution_hours] )
+		formatString: #,0.0
+		displayFolder: 3. Tempo de resolução
+		lineageTag: c8cb2ac3-3bc4-5f4f-9c03-0269eb9e7066
+
+	/// Mediana do tempo de resolução, em horas. Métrica principal: a distribuição é muito assimétrica.
+	measure 'MTTR Mediana (h)' = MEDIAN ( fact_incident[resolution_hours] )
+		formatString: #,0.0
+		displayFolder: 3. Tempo de resolução
+		lineageTag: 74e8be6b-5662-52b5-8b2e-17960041783f
+
+	/// Percentil 90 do tempo de resolução, em horas.
+	measure 'MTTR P90 (h)' = PERCENTILE.INC ( fact_incident[resolution_hours], 0.9 )
+		formatString: #,0
+		displayFolder: 3. Tempo de resolução
+		lineageTag: ff3c3082-902e-5a45-a63b-dcc92b20b25e
+
+	/// MTTR excluindo o 1% de incidentes mais demorados (acima do P99).
+	measure 'MTTR sem Outliers (h)' = CALCULATE ( [MTTR (h)], fact_incident[is_outlier_p99] = FALSE () )
+		formatString: #,0.0
+		displayFolder: 3. Tempo de resolução
+		lineageTag: 61596fd5-c729-5a1a-85cd-64ab85b51433
+
+	/// Incidentes fechados sem data de resolução na origem (fora do MTTR).
+	measure 'Incidentes sem Resolução' = CALCULATE ( [Incidentes], ISBLANK ( fact_incident[resolved_at] ) )
+		formatString: #,0
+		displayFolder: 3. Tempo de resolução
+		lineageTag: 8454a267-a121-53ea-98f9-29aa8a951037
+
+	/// Incidentes abertos no fim do dia: abertos até a data e ainda não resolvidos (sem resolução, vale o fechamento).
+	measure 'Backlog na Data' =
+			VAR _Data = MAX ( dim_date[date] )
+			RETURN
+			    CALCULATE (
+			        [Incidentes],
+			        REMOVEFILTERS ( dim_date ),
+			        fact_incident[opened_date] <= _Data,
+			        fact_incident[backlog_exit_date] > _Data
+			    )
+		formatString: #,0
+		displayFolder: 4. Backlog
+		lineageTag: efe2000a-48e5-5b65-819f-34f25d8d20a2
+
+	/// Média do backlog diário no período selecionado (só dias dentro do intervalo coberto pelos dados).
+	measure 'Backlog Médio Diário' =
+			VAR _Inicio = CALCULATE ( MIN ( fact_incident[opened_date] ), REMOVEFILTERS () )
+			VAR _Fim = CALCULATE ( MAX ( fact_incident[backlog_exit_date] ), REMOVEFILTERS () )
+			RETURN
+			    AVERAGEX (
+			        FILTER ( VALUES ( dim_date[date] ), dim_date[date] >= _Inicio && dim_date[date] <= _Fim ),
+			        [Backlog na Data]
+			    )
+		formatString: #,0
+		displayFolder: 4. Backlog
+		lineageTag: 6a462a3e-4a0e-56d4-806e-917d8181efca
+
+	/// Maior backlog diário no período selecionado.
+	measure 'Backlog Pico' =
+			VAR _Inicio = CALCULATE ( MIN ( fact_incident[opened_date] ), REMOVEFILTERS () )
+			VAR _Fim = CALCULATE ( MAX ( fact_incident[backlog_exit_date] ), REMOVEFILTERS () )
+			RETURN
+			    MAXX (
+			        FILTER ( VALUES ( dim_date[date] ), dim_date[date] >= _Inicio && dim_date[date] <= _Fim ),
+			        [Backlog na Data]
+			    )
+		formatString: #,0
+		displayFolder: 4. Backlog
+		lineageTag: 5e5823dd-1695-5009-9d49-528ebbf96e9d
+
+	/// Idade média, em dias, dos incidentes em backlog na data.
+	measure 'Aging Médio do Backlog (dias)' =
+			VAR _Data = MAX ( dim_date[date] )
+			RETURN
+			    CALCULATE (
+			        AVERAGEX ( fact_incident, DATEDIFF ( fact_incident[opened_date], _Data, DAY ) ),
+			        REMOVEFILTERS ( dim_date ),
+			        fact_incident[opened_date] <= _Data,
+			        fact_incident[backlog_exit_date] > _Data
+			    )
+		formatString: #,0.0
+		displayFolder: 4. Backlog
+		lineageTag: 79c0a494-896b-53d9-a70d-3876cfe5b2e4
+
+	/// Percentual de incidentes reabertos ao menos uma vez.
+	measure 'Taxa de Reabertura %' = DIVIDE ( CALCULATE ( [Incidentes], fact_incident[reopen_count] > 0 ), [Incidentes] )
+		formatString: 0.0%
+		displayFolder: 5. Retrabalho e ping-pong
+		lineageTag: 2231af93-9aa0-5018-8e1a-c3ed09012f13
+
+	/// Incidentes reabertos ao menos uma vez.
+	measure 'Incidentes Reabertos' = CALCULATE ( [Incidentes], fact_incident[reopen_count] > 0 )
+		formatString: #,0
+		displayFolder: 5. Retrabalho e ping-pong
+		lineageTag: 87263e1b-0af5-5d46-a526-8e52fd735d0e
+
+	/// Total de reatribuições (no detalhe, as do incidente em foco).
+	measure Reatribuições = SUM ( fact_incident[reassignment_count] )
+		formatString: #,0
+		displayFolder: 5. Retrabalho e ping-pong
+		lineageTag: 3bae1aaf-2b3e-510f-a1d5-df7b6d19c61d
+
+	/// Média de reatribuições por incidente (contador do ServiceNow).
+	measure 'Reatribuição Média' = AVERAGE ( fact_incident[reassignment_count] )
+		formatString: #,0.00
+		displayFolder: 5. Retrabalho e ping-pong
+		lineageTag: 5850e5bd-13ac-5871-abed-e08993e51df3
+
+	/// Percentual de incidentes com ao menos uma reatribuição.
+	measure '% com Reatribuição' = DIVIDE ( CALCULATE ( [Incidentes], fact_incident[reassignment_count] > 0 ), [Incidentes] )
+		formatString: 0.0%
+		displayFolder: 5. Retrabalho e ping-pong
+		lineageTag: eaad563b-5537-594b-adb7-bc39b3395dd5
+
+	/// Trocas de grupo entre atualizações consecutivas (origem → destino). Filtros de incidente chegam via fact_incident.
+	measure 'Trocas de Grupo' = COUNTROWS ( fact_reassignment )
+		formatString: #,0
+		displayFolder: 5. Retrabalho e ping-pong
+		lineageTag: 59831c70-619a-5c08-be9a-82e66d9ecad3
+
+	/// SLA dos incidentes que tiveram as trocas no contexto (ex.: um par origem → destino).
+	measure 'SLA % dos Incidentes com Troca' =
+			CALCULATE (
+			    [SLA %],
+			    TREATAS ( VALUES ( fact_reassignment[incident_number] ), fact_incident[incident_number] )
+			)
+		formatString: 0.0%
+		displayFolder: 5. Retrabalho e ping-pong
+		lineageTag: 2978d49b-4c77-5575-a712-d98c60ee9938
+
+	/// Mediana do tempo de resolução dos incidentes que tiveram as trocas no contexto.
+	measure 'MTTR Mediana dos Incidentes com Troca (h)' =
+			CALCULATE (
+			    [MTTR Mediana (h)],
+			    TREATAS ( VALUES ( fact_reassignment[incident_number] ), fact_incident[incident_number] )
+			)
+		formatString: #,0.0
+		displayFolder: 5. Retrabalho e ping-pong
+		lineageTag: ba3f1d4e-4c04-5815-8749-41e46d0f87cf
+
+	/// Percentual de incidentes com artigo da base de conhecimento.
+	measure '% com Base de Conhecimento' = DIVIDE ( CALCULATE ( [Incidentes], fact_incident[knowledge] = TRUE () ), [Incidentes] )
+		formatString: 0.0%
+		displayFolder: 6. Base de conhecimento
+		lineageTag: 9123441e-f1f5-5021-b31d-dde84e8fa57d
+
+	/// SLA dos incidentes com artigo da base de conhecimento.
+	measure 'SLA % com Artigo' = CALCULATE ( [SLA %], fact_incident[knowledge] = TRUE () )
+		formatString: 0.0%
+		displayFolder: 6. Base de conhecimento
+		lineageTag: bccce7d9-37b1-5298-9874-43c6e9476f61
+
+	/// SLA dos incidentes sem artigo.
+	measure 'SLA % sem Artigo' = CALCULATE ( [SLA %], fact_incident[knowledge] = FALSE () )
+		formatString: 0.0%
+		displayFolder: 6. Base de conhecimento
+		lineageTag: def1bf89-e690-51ee-b388-05a462b7765d
+
+	/// Mediana do tempo de resolução com artigo.
+	measure 'MTTR Mediana com Artigo (h)' = CALCULATE ( [MTTR Mediana (h)], fact_incident[knowledge] = TRUE () )
+		formatString: #,0.0
+		displayFolder: 6. Base de conhecimento
+		lineageTag: 8addb082-af7e-5ac5-aae4-5325dbf45c77
+
+	/// Mediana do tempo de resolução sem artigo.
+	measure 'MTTR Mediana sem Artigo (h)' = CALCULATE ( [MTTR Mediana (h)], fact_incident[knowledge] = FALSE () )
+		formatString: #,0.0
+		displayFolder: 6. Base de conhecimento
+		lineageTag: cac3d1ff-5474-575a-82bc-53633c875df1
+
+	/// Positivo = incidentes com artigo demoram mais. Correlação, não causa: o artigo tende a aparecer nos casos difíceis.
+	measure 'Diferença MTTR Mediana com vs sem Artigo (h)' = [MTTR Mediana com Artigo (h)] - [MTTR Mediana sem Artigo (h)]
+		formatString: +#,0.0;-#,0.0;0.0
+		displayFolder: 6. Base de conhecimento
+		lineageTag: 87563c36-3487-586e-b8de-9a20c8cb2d49
+
+	/// Total de horas entre atualizações, atribuído ao estado do evento.
+	measure 'Horas em Estado' = SUM ( fact_incident_event[duration_hours] )
+		formatString: #,0
+		displayFolder: 7. Fluxo do incidente
+		lineageTag: 30306fe9-aefe-593e-876d-5dac08b656a7
+
+	/// Incidentes que passaram pelo estado.
+	measure 'Incidentes no Estado' = DISTINCTCOUNT ( fact_incident_event[incident_number] )
+		formatString: #,0
+		displayFolder: 7. Fluxo do incidente
+		lineageTag: bcdeb4fc-4692-5335-acc7-69c8bf8c73ed
+
+	/// Horas médias que um incidente que passa pelo estado fica nele.
+	measure 'Horas Médias por Incidente no Estado' = DIVIDE ( [Horas em Estado], [Incidentes no Estado] )
+		formatString: #,0.0
+		displayFolder: 7. Fluxo do incidente
+		lineageTag: ca483678-af0e-5484-bdeb-33825be0a192
+
+	/// Mediana da duração de cada passagem pelo estado.
+	measure 'Horas Medianas por Passagem' = MEDIAN ( fact_incident_event[duration_hours] )
+		formatString: #,0.0
+		displayFolder: 7. Fluxo do incidente
+		lineageTag: fc713ec7-53e3-5435-a9c8-0635e2c9e046
+
+	/// Percentual de incidentes que passaram por algum estado Aguardando…
+	measure '% Passou por Espera' = DIVIDE ( CALCULATE ( [Incidentes], fact_incident[had_waiting_state] = TRUE () ), [Incidentes] )
+		formatString: 0.0%
+		displayFolder: 7. Fluxo do incidente
+		lineageTag: 4a1c1a3c-ecdd-5e85-82a8-27e12d9d5931
+
+	/// Parcela do tempo de atendimento (antes da resolução) gasta em estados de espera.
+	measure '% do Tempo em Espera' =
+			DIVIDE (
+			    CALCULATE ( [Horas em Estado], dim_state[fase] = "Em espera" ),
+			    CALCULATE ( [Horas em Estado], dim_state[fase] IN { "Aberto", "Em espera" } )
+			)
+		formatString: 0.0%
+		displayFolder: 7. Fluxo do incidente
+		lineageTag: 7ea53503-2ec5-5a92-a4be-0909d1b9f959
+
+	/// Texto de apoio do cartão de incidentes.
+	measure 'Subtítulo Incidentes' = FORMAT ( [Incidentes Fora do SLA], "#,0" ) & " fora do SLA"
+		displayFolder: 8. Rótulos e cores
+		lineageTag: 73999780-8704-5f25-8886-0f8418b9586b
+
+	/// Distância do SLA para a meta, com ícone (status nunca só por cor).
+	measure 'Subtítulo SLA' =
+			VAR _Dif = [SLA vs Meta (p.p.)]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _Dif ),
+			        IF ( _Dif >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( _Dif ), "0.0" ) & " p.p. "
+			            & IF ( _Dif >= 0, "acima", "abaixo" ) & " da meta"
+			    )
+		displayFolder: 8. Rótulos e cores
+		lineageTag: 8755fd57-c8b5-5496-80a9-a4112c270bdf
+
+	/// Texto de apoio do cartão de MTTR.
+	measure 'Subtítulo MTTR' = "Média " & FORMAT ( [MTTR (h)], "#,0" ) & " h · P90 " & FORMAT ( [MTTR P90 (h)], "#,0" ) & " h"
+		displayFolder: 8. Rótulos e cores
+		lineageTag: 22f89933-5350-5aef-a227-0ab3286c5775
+
+	/// Texto de apoio do cartão de backlog.
+	measure 'Subtítulo Backlog' = "Pico de " & FORMAT ( [Backlog Pico], "#,0" ) & " incidentes"
+		displayFolder: 8. Rótulos e cores
+		lineageTag: fa51389c-a41d-542d-9563-afae9da6ee70
+
+	/// Texto de apoio do cartão de reabertura.
+	measure 'Subtítulo Reabertura' = FORMAT ( [Incidentes Reabertos], "#,0" ) & " incidentes reabertos"
+		displayFolder: 8. Rótulos e cores
+		lineageTag: 116739d4-d9b8-5a1a-a162-efaadce2cac0
+
+	/// Texto de apoio do cartão de reatribuição.
+	measure 'Subtítulo Reatribuição' = FORMAT ( [% com Reatribuição], "0%" ) & " com reatribuição"
+		displayFolder: 8. Rótulos e cores
+		lineageTag: 4b222c4a-9fea-5803-aa50-b3a1801888dc
+
+	/// Cor do texto de status do SLA (verde = na meta, vermelho = abaixo).
+	measure 'Cor Status SLA' = IF ( NOT ISBLANK ( [SLA %] ), IF ( [SLA %] >= [Meta SLA %], "#006C10", "#DC3C3D" ) )
+		displayFolder: 8. Rótulos e cores
+		lineageTag: 3e54028b-87f0-548f-868b-e6f277356fb6
+
+	/// Fundo condicional da matriz: verde na meta, âmbar até 15 p.p. abaixo, vermelho mais de 15 p.p. abaixo.
+	measure 'Cor Fundo SLA' =
+			VAR _Sla = [SLA %]
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( _Sla ), BLANK (),
+			        _Sla >= [Meta SLA %], "#D7F2DC",
+			        _Sla >= [Meta SLA %] - 0.15, "#FDEFC7",
+			        "#F9D4D4"
+			    )
+		displayFolder: 8. Rótulos e cores
+		lineageTag: d8e97423-af5b-5a25-b74f-a19f9f4b3bd8
+
+	/// Título dinâmico da página de detalhe.
+	measure 'Título do Incidente' = "Incidente " & SELECTEDVALUE ( fact_incident[incident_number], "— selecione um incidente" )
+		displayFolder: 8. Rótulos e cores
+		lineageTag: 0840a1ce-5c59-5149-b3a3-f2496c784593
+
+	/// Prioridade do incidente em foco. Usa RELATED porque o filtro de drill-through está na fato e não chega à dimensão.
+	measure 'Prioridade do Incidente' = IF ( HASONEVALUE ( fact_incident[incident_number] ), MAXX ( fact_incident, RELATED ( dim_priority[prioridade] ) ), "—" )
+		displayFolder: 8. Rótulos e cores
+		lineageTag: f9588acf-281c-54d6-ac69-327c06bf3b86
+
+	/// Grupo final do incidente em foco (RELATED a partir da fato, pelo mesmo motivo).
+	measure 'Grupo Final do Incidente' = IF ( HASONEVALUE ( fact_incident[incident_number] ), MAXX ( fact_incident, RELATED ( dim_group[group_name] ) ), "—" )
+		displayFolder: 8. Rótulos e cores
+		lineageTag: a005052b-4479-5627-affb-348296c4dbf1
+
+	/// Resultado de SLA do incidente selecionado.
+	measure 'Status SLA do Incidente' = SELECTEDVALUE ( fact_incident[status_sla], "—" )
+		displayFolder: 8. Rótulos e cores
+		lineageTag: 1e678ac1-945a-59b9-8d30-b2b47effbfde
+
+	/// Intervalo de abertura coberto pelo dataset.
+	measure 'Período dos Dados' =
+			"Abertos de " & FORMAT ( CALCULATE ( MIN ( fact_incident[opened_date] ), REMOVEFILTERS () ), "dd/MM/yyyy" )
+			    & " a " & FORMAT ( CALCULATE ( MAX ( fact_incident[opened_date] ), REMOVEFILTERS () ), "dd/MM/yyyy" )
+		displayFolder: 8. Rótulos e cores
+		lineageTag: aa259665-b888-52d4-9c0b-46e7ab25bf3f
+
+	column Medidas
+		dataType: string
+		isHidden
+		lineageTag: 45a03ae0-fa8b-5e89-a58e-e0b4ddf41bcd
+		summarizeBy: none
+		sourceColumn: Medidas
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Medidas = m
+		mode: import
+		source =
+				let
+				    Fonte = #table ( type table [ Medidas = text ], {} )
+				in
+				    Fonte
+
+	annotation PBI_ResultType = Table
+

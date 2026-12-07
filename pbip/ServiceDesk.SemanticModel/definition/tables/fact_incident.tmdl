@@ -1,0 +1,345 @@
+/// Fato de incidentes: 1 linha por incidente (última versão do number no log do ServiceNow).
+table fact_incident
+	lineageTag: 7313ea7d-652d-56e7-98a2-6259ab08ae44
+
+	/// Número do incidente (chave).
+	column incident_number
+		dataType: string
+		isKey
+		lineageTag: 66786e2d-fb94-561d-89be-8fe59d702b65
+		summarizeBy: none
+		sourceColumn: incident_number
+
+		annotation SummarizationSetBy = User
+
+	/// Data/hora de abertura.
+	column opened_at
+		dataType: dateTime
+		formatString: dd/MM/yyyy HH:mm
+		lineageTag: c05e6935-e555-57d9-a889-749b7bd61dab
+		summarizeBy: none
+		sourceColumn: opened_at
+
+		annotation SummarizationSetBy = User
+
+	/// Data de abertura (relação ativa com dim_date).
+	column opened_date
+		dataType: dateTime
+		isHidden
+		formatString: dd/MM/yyyy
+		lineageTag: a3a2ec70-39eb-5201-8d58-0cf848ccfc19
+		summarizeBy: none
+		sourceColumn: opened_date
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Data/hora de resolução (vazia em 1.556 incidentes).
+	column resolved_at
+		dataType: dateTime
+		formatString: dd/MM/yyyy HH:mm
+		lineageTag: ac3e90f0-7211-537f-a864-7ab3d305988b
+		summarizeBy: none
+		sourceColumn: resolved_at
+
+		annotation SummarizationSetBy = User
+
+	/// Data de resolução (relação inativa com dim_date).
+	column resolved_date
+		dataType: dateTime
+		isHidden
+		formatString: dd/MM/yyyy
+		lineageTag: 9fe52182-17c3-57ca-b448-5aaa4b0525e7
+		summarizeBy: none
+		sourceColumn: resolved_date
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Data/hora de fechamento.
+	column closed_at
+		dataType: dateTime
+		formatString: dd/MM/yyyy HH:mm
+		lineageTag: 6ebe2baf-e7e6-5ba1-89be-9d5f32a75a0d
+		summarizeBy: none
+		sourceColumn: closed_at
+
+		annotation SummarizationSetBy = User
+
+	/// Data de fechamento (relação inativa com dim_date).
+	column closed_date
+		dataType: dateTime
+		isHidden
+		formatString: dd/MM/yyyy
+		lineageTag: e4ce1072-0799-5fda-a14a-b443b4b55a4d
+		summarizeBy: none
+		sourceColumn: closed_date
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Data em que o incidente sai do backlog: resolução ou, sem ela, fechamento.
+	column backlog_exit_date
+		dataType: dateTime
+		isHidden
+		formatString: dd/MM/yyyy
+		lineageTag: c472ce78-e2ca-5b62-b3a0-9a9de54146a3
+		summarizeBy: none
+		sourceColumn: backlog_exit_date
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column priority_key
+		dataType: int64
+		isHidden
+		lineageTag: 6cb5f94e-2f33-5bbf-b3e8-a0309927af5e
+		summarizeBy: none
+		sourceColumn: priority_key
+
+		annotation SummarizationSetBy = User
+
+	column category_key
+		dataType: int64
+		isHidden
+		lineageTag: dd7e7bab-cac9-59dd-a614-b9efec1e4a32
+		summarizeBy: none
+		sourceColumn: category_key
+
+		annotation SummarizationSetBy = User
+
+	column ci_key
+		dataType: int64
+		isHidden
+		lineageTag: f017b85a-7bb2-5ab1-9f1a-2c5e6c415998
+		summarizeBy: none
+		sourceColumn: ci_key
+
+		annotation SummarizationSetBy = User
+
+	column channel_key
+		dataType: int64
+		isHidden
+		lineageTag: 3af232f3-8445-520d-9782-2cecdad64973
+		summarizeBy: none
+		sourceColumn: channel_key
+
+		annotation SummarizationSetBy = User
+
+	column location_key
+		dataType: int64
+		isHidden
+		lineageTag: bf88c03a-149d-5b79-93b2-caa88f944029
+		summarizeBy: none
+		sourceColumn: location_key
+
+		annotation SummarizationSetBy = User
+
+	/// Grupo final (relação ativa).
+	column group_key
+		dataType: int64
+		isHidden
+		lineageTag: 02e4d12c-7cd3-5a8f-892b-d138a51d695d
+		summarizeBy: none
+		sourceColumn: group_key
+
+		annotation SummarizationSetBy = User
+
+	/// Primeiro grupo atribuído (relação inativa).
+	column first_group_key
+		dataType: int64
+		isHidden
+		lineageTag: 48722d2f-7daa-5bb9-9f3a-5aa826e728e6
+		summarizeBy: none
+		sourceColumn: first_group_key
+
+		annotation SummarizationSetBy = User
+
+	column analyst_key
+		dataType: int64
+		isHidden
+		lineageTag: 14c92ce8-f035-53ac-bfe7-8629a11dd4ab
+		summarizeBy: none
+		sourceColumn: analyst_key
+
+		annotation SummarizationSetBy = User
+
+	/// Cumpriu o SLA (última versão).
+	column made_sla
+		dataType: boolean
+		isHidden
+		lineageTag: 27090126-b716-5525-b456-e754025ebc4c
+		summarizeBy: none
+		sourceColumn: made_sla
+
+		annotation SummarizationSetBy = User
+
+	/// Base de conhecimento usada.
+	column knowledge
+		dataType: boolean
+		isHidden
+		lineageTag: fecee5f5-e044-53db-b845-4f491553a5f2
+		summarizeBy: none
+		sourceColumn: knowledge
+
+		annotation SummarizationSetBy = User
+
+	/// Passou por estado Awaiting*.
+	column had_waiting_state
+		dataType: boolean
+		isHidden
+		lineageTag: 09983c3e-247e-5249-b343-e29f048ff300
+		summarizeBy: none
+		sourceColumn: had_waiting_state
+
+		annotation SummarizationSetBy = User
+
+	/// Reatribuições (contador do ServiceNow).
+	column reassignment_count
+		dataType: int64
+		formatString: #,0
+		lineageTag: 137f49d8-e086-58b0-8956-100491d2b970
+		summarizeBy: none
+		sourceColumn: reassignment_count
+
+		annotation SummarizationSetBy = User
+
+	/// Reaberturas.
+	column reopen_count
+		dataType: int64
+		formatString: #,0
+		lineageTag: f9f20eb8-c8ce-5e14-b120-f87e6b245d04
+		summarizeBy: none
+		sourceColumn: reopen_count
+
+		annotation SummarizationSetBy = User
+
+	/// Eventos do incidente no log.
+	column event_count
+		dataType: int64
+		formatString: #,0
+		lineageTag: 0e2eb409-947c-5b49-b32b-7c8e9bd8d0b3
+		summarizeBy: none
+		sourceColumn: event_count
+
+		annotation SummarizationSetBy = User
+
+	/// Trocas de grupo observadas no log.
+	column group_handoffs
+		dataType: int64
+		formatString: #,0
+		lineageTag: 71783fe9-6452-5304-a88a-3cfefc28dd36
+		summarizeBy: none
+		sourceColumn: group_handoffs
+
+		annotation SummarizationSetBy = User
+
+	/// Horas entre abertura e resolução.
+	column resolution_hours
+		dataType: double
+		formatString: #,0.0
+		lineageTag: 24de09fb-3dcc-5c63-b397-e72027d08743
+		summarizeBy: none
+		sourceColumn: resolution_hours
+
+		annotation SummarizationSetBy = User
+
+	/// Horas entre resolução e fechamento.
+	column close_lag_hours
+		dataType: double
+		formatString: #,0.0
+		lineageTag: c581e085-f667-568f-aa1d-d09941dda78d
+		summarizeBy: none
+		sourceColumn: close_lag_hours
+
+		annotation SummarizationSetBy = User
+
+	/// Tempo de resolução acima do percentil 99.
+	column is_outlier_p99
+		dataType: boolean
+		lineageTag: ffbdc912-7d0a-5284-8b44-948ae902c374
+		summarizeBy: none
+		sourceColumn: is_outlier_p99
+
+		annotation SummarizationSetBy = User
+
+	/// Dentro do SLA / Fora do SLA.
+	column status_sla
+		dataType: string
+		lineageTag: 1436796d-e77a-59a7-9fc4-d823b69b0374
+		summarizeBy: none
+		sourceColumn: status_sla
+
+		annotation SummarizationSetBy = User
+
+	/// Com artigo / Sem artigo.
+	column uso_base_conhecimento
+		dataType: string
+		lineageTag: c5aa94a1-6044-5021-b78b-16861ca5a7b9
+		summarizeBy: none
+		sourceColumn: uso_base_conhecimento
+
+		annotation SummarizationSetBy = User
+
+	/// Passou por espera / Sem espera.
+	column passou_por_espera
+		dataType: string
+		lineageTag: d202e0a6-948e-59fb-942d-88bc523183b0
+		summarizeBy: none
+		sourceColumn: passou_por_espera
+
+		annotation SummarizationSetBy = User
+
+	/// Faixa de reatribuições: 0, 1, 2 a 3, 4 ou mais.
+	column faixa_reatribuicao
+		dataType: string
+		lineageTag: 01ac7bfc-7d5a-5477-b7bb-99b109013c37
+		summarizeBy: none
+		sourceColumn: faixa_reatribuicao
+		sortByColumn: faixa_reatribuicao_ordem
+
+		annotation SummarizationSetBy = User
+
+	column faixa_reatribuicao_ordem
+		dataType: int64
+		isHidden
+		lineageTag: 5e45922b-0349-5d7e-9ef7-11c6fbedf39e
+		summarizeBy: none
+		sourceColumn: faixa_reatribuicao_ordem
+
+		annotation SummarizationSetBy = User
+
+	/// Código de fechamento.
+	column closed_code
+		dataType: string
+		lineageTag: 7dc9ec5f-fcfc-5917-89dc-ffce7104806c
+		summarizeBy: none
+		sourceColumn: closed_code
+
+		annotation SummarizationSetBy = User
+
+	/// Quem resolveu.
+	column resolved_by
+		dataType: string
+		lineageTag: eb083372-f17e-561c-88c3-401323b05f6f
+		summarizeBy: none
+		sourceColumn: resolved_by
+
+		annotation SummarizationSetBy = User
+
+	partition fact_incident = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document ( File.Contents ( PastaDados & "fact_incident.parquet" ) ),
+				    Colunas = Table.SelectColumns ( Fonte, {"incident_number", "opened_at", "opened_date", "resolved_at", "resolved_date", "closed_at", "closed_date", "backlog_exit_date", "priority_key", "category_key", "ci_key", "channel_key", "location_key", "group_key", "first_group_key", "analyst_key", "made_sla", "knowledge", "had_waiting_state", "reassignment_count", "reopen_count", "event_count", "group_handoffs", "resolution_hours", "close_lag_hours", "is_outlier_p99", "status_sla", "uso_base_conhecimento", "passou_por_espera", "faixa_reatribuicao", "faixa_reatribuicao_ordem", "closed_code", "resolved_by"} ),
+				    Tipos = Table.TransformColumnTypes ( Colunas, {{"incident_number", type text}, {"opened_at", type datetime}, {"opened_date", type date}, {"resolved_at", type datetime}, {"resolved_date", type date}, {"closed_at", type datetime}, {"closed_date", type date}, {"backlog_exit_date", type date}, {"priority_key", Int64.Type}, {"category_key", Int64.Type}, {"ci_key", Int64.Type}, {"channel_key", Int64.Type}, {"location_key", Int64.Type}, {"group_key", Int64.Type}, {"first_group_key", Int64.Type}, {"analyst_key", Int64.Type}, {"made_sla", type logical}, {"knowledge", type logical}, {"had_waiting_state", type logical}, {"reassignment_count", Int64.Type}, {"reopen_count", Int64.Type}, {"event_count", Int64.Type}, {"group_handoffs", Int64.Type}, {"resolution_hours", type number}, {"close_lag_hours", type number}, {"is_outlier_p99", type logical}, {"status_sla", type text}, {"uso_base_conhecimento", type text}, {"passou_por_espera", type text}, {"faixa_reatribuicao", type text}, {"faixa_reatribuicao_ordem", Int64.Type}, {"closed_code", type text}, {"resolved_by", type text}} )
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table
+

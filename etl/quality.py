@@ -29,6 +29,7 @@ FACT_FKS = {
         "opened_date": ("dim_date", "date"),
         "resolved_date": ("dim_date", "date"),
         "closed_date": ("dim_date", "date"),
+        "backlog_exit_date": ("dim_date", "date"),
     },
     "fact_incident_event": {
         "incident_number": ("fact_incident", "incident_number"),
@@ -135,6 +136,12 @@ def build_checks() -> list[Check]:
     checks += [
         Check("Negócio", "resolution_hours nulo somente quando não há resolved_at",
               "SELECT COUNT(*) FROM fact_incident WHERE (resolution_hours IS NULL) <> (resolved_at IS NULL)"),
+        Check("Negócio", "Saída do backlog preenchida e nunca antes da abertura",
+              "SELECT COUNT(*) FROM fact_incident WHERE backlog_exit_date IS NULL "
+              "OR backlog_exit_date < opened_date"),
+        Check("Negócio", "Rótulos de faixa coerentes com os contadores",
+              "SELECT COUNT(*) FROM fact_incident WHERE (status_sla = 'Dentro do SLA') <> made_sla "
+              "OR (faixa_reatribuicao = '0') <> (reassignment_count = 0)"),
         Check("Negócio", "made_sla sempre preenchido",
               "SELECT COUNT(*) FROM fact_incident WHERE made_sla IS NULL"),
         Check("Negócio", "Contadores não negativos",

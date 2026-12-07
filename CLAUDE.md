@@ -23,3 +23,5 @@ Cada projeto do portfólio vive em um repositório próprio com esta mesma estru
 - Profiling: python etl/profiling.py
 - ETL + qualidade: python etl/01_servicenow.py
 - Testes: python -m pytest -q
+- Catálogo de medidas (após editar o modelo): python tools/gerar_doc_medidas.py
+- Power BI: abrir pbip/ServiceDesk.pbip; parâmetro PastaDados aponta para data/processed/

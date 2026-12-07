@@ -1,0 +1,92 @@
+/// Fato de eventos: 1 linha por atualização do incidente, com a duração até a próxima atualização.
+table fact_incident_event
+	lineageTag: 0d7d688d-93dd-549a-a4c6-f318b077599e
+
+	column event_key
+		dataType: int64
+		isHidden
+		isKey
+		lineageTag: 7a3c167b-ce02-5d28-a0e6-54744f47fbd6
+		summarizeBy: none
+		sourceColumn: event_key
+
+		annotation SummarizationSetBy = User
+
+	column incident_number
+		dataType: string
+		isHidden
+		lineageTag: 220af668-5dca-5daf-b7a3-31e5ba21a564
+		summarizeBy: none
+		sourceColumn: incident_number
+
+		annotation SummarizationSetBy = User
+
+	/// Ordem cronológica do evento no incidente.
+	column event_seq
+		dataType: int64
+		formatString: 0
+		lineageTag: 2856d9f7-6fe6-5cf7-b885-6bc33da068ae
+		summarizeBy: none
+		sourceColumn: event_seq
+
+		annotation SummarizationSetBy = User
+
+	column state_key
+		dataType: int64
+		isHidden
+		lineageTag: 0dcf0f72-ea42-54a2-b393-7f7b49f57810
+		summarizeBy: none
+		sourceColumn: state_key
+
+		annotation SummarizationSetBy = User
+
+	/// Grupo responsável no momento do evento.
+	column event_group_name
+		dataType: string
+		lineageTag: 2f366008-3b6c-58ff-bf51-f23f9faadf6b
+		summarizeBy: none
+		sourceColumn: event_group_name
+
+		annotation SummarizationSetBy = User
+
+	/// Analista no momento do evento.
+	column event_analyst_name
+		dataType: string
+		lineageTag: 347dbd5a-5ec9-501b-b64f-5e4485de978f
+		summarizeBy: none
+		sourceColumn: event_analyst_name
+
+		annotation SummarizationSetBy = User
+
+	/// Momento da atualização.
+	column updated_at
+		dataType: dateTime
+		formatString: dd/MM/yyyy HH:mm
+		lineageTag: 018d78a1-ec29-5c66-a99d-ca3eadf76a0d
+		summarizeBy: none
+		sourceColumn: updated_at
+
+		annotation SummarizationSetBy = User
+
+	/// Horas até a próxima atualização (tempo no estado).
+	column duration_hours
+		dataType: double
+		formatString: #,0.0
+		lineageTag: cdd1a4e3-04a6-5039-96ec-1dadbd05f210
+		summarizeBy: none
+		sourceColumn: duration_hours
+
+		annotation SummarizationSetBy = User
+
+	partition fact_incident_event = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document ( File.Contents ( PastaDados & "fact_incident_event.parquet" ) ),
+				    Colunas = Table.SelectColumns ( Fonte, {"event_key", "incident_number", "event_seq", "state_key", "event_group_name", "event_analyst_name", "updated_at", "duration_hours"} ),
+				    Tipos = Table.TransformColumnTypes ( Colunas, {{"event_key", Int64.Type}, {"incident_number", type text}, {"event_seq", Int64.Type}, {"state_key", Int64.Type}, {"event_group_name", type text}, {"event_analyst_name", type text}, {"updated_at", type datetime}, {"duration_hours", type number}} )
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table
+

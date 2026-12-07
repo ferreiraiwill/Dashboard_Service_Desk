@@ -1,0 +1,34 @@
+/// Projeto 1 — Operação de Service Desk (ServiceNow, UCI 498). Modelo estrela gerado a partir de data/processed/*.parquet.
+model Model
+	culture: pt-BR
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: pt-BR
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["PastaDados", "fact_incident", "fact_incident_event", "fact_reassignment", "dim_date", "dim_group", "dim_group_origem", "dim_group_destino", "dim_analyst", "dim_category", "dim_priority", "dim_ci", "dim_channel", "dim_location", "dim_state", "_Medidas"]
+
+annotation PBI_ProTooling = ["DevMode","MCP-PBIModeling"]
+
+ref table fact_incident
+ref table fact_incident_event
+ref table fact_reassignment
+ref table dim_date
+ref table dim_group
+ref table dim_group_origem
+ref table dim_group_destino
+ref table dim_analyst
+ref table dim_category
+ref table dim_priority
+ref table dim_ci
+ref table dim_channel
+ref table dim_location
+ref table dim_state
+ref table _Medidas
+
+ref cultureInfo pt-BR
+

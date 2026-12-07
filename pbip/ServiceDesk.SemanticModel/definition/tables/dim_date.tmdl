@@ -1,0 +1,158 @@
+/// Calendário contínuo (2016–2017), marcado como tabela de datas. Role-playing: abertura (ativa), resolução, fechamento e saída do backlog (inativas).
+table dim_date
+	lineageTag: 1160a872-0349-51da-b18b-b941e464389d
+	dataCategory: Time
+
+	/// Data.
+	column date
+		dataType: dateTime
+		isKey
+		formatString: dd/MM/yyyy
+		lineageTag: 360bd0c5-0fe1-52d1-a207-14defb9f7dc9
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Ano.
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: feebbe2b-9f02-5e48-aa76-90ce1c2f12f0
+		summarizeBy: none
+		sourceColumn: year
+
+		annotation SummarizationSetBy = User
+
+	column month_number
+		dataType: int64
+		isHidden
+		lineageTag: c21c679c-be7e-5b16-ad65-eacefbc4bac7
+		summarizeBy: none
+		sourceColumn: month_number
+
+		annotation SummarizationSetBy = User
+
+	/// Nome do mês.
+	column month_name
+		dataType: string
+		lineageTag: e65e160e-73d6-5197-ae3d-d8f5bcac9740
+		summarizeBy: none
+		sourceColumn: month_name
+		sortByColumn: month_number
+
+		annotation SummarizationSetBy = User
+
+	/// Mês/ano (ex.: mar/16).
+	column month_year_label
+		dataType: string
+		lineageTag: b34a9026-cb64-522f-861b-241ea81582f0
+		summarizeBy: none
+		sourceColumn: month_year_label
+		sortByColumn: year_month_sort
+
+		annotation SummarizationSetBy = User
+
+	column year_month_sort
+		dataType: int64
+		isHidden
+		lineageTag: 8bf6a04c-564a-538f-a6f7-055078040420
+		summarizeBy: none
+		sourceColumn: year_month_sort
+
+		annotation SummarizationSetBy = User
+
+	/// Primeiro dia do mês.
+	column month_start
+		dataType: dateTime
+		formatString: dd/MM/yyyy
+		lineageTag: c38961d7-532b-5c32-af4a-965944d7d745
+		summarizeBy: none
+		sourceColumn: month_start
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Segunda-feira da semana.
+	column week_start
+		dataType: dateTime
+		formatString: dd/MM/yyyy
+		lineageTag: ae09e486-cf2d-5ea1-ac4d-879147e77cad
+		summarizeBy: none
+		sourceColumn: week_start
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column iso_year_week
+		dataType: int64
+		isHidden
+		lineageTag: cff69898-c9ce-52c5-8eb9-58eda1255dfe
+		summarizeBy: none
+		sourceColumn: iso_year_week
+
+		annotation SummarizationSetBy = User
+
+	/// Semana ISO (ex.: S10/2016).
+	column week_label
+		dataType: string
+		lineageTag: 379f4037-b580-5f9e-b797-f5ce07ad04a6
+		summarizeBy: none
+		sourceColumn: week_label
+		sortByColumn: iso_year_week
+
+		annotation SummarizationSetBy = User
+
+	column weekday_number
+		dataType: int64
+		isHidden
+		lineageTag: bfd2943a-a558-5016-b5ba-ebae4c362e15
+		summarizeBy: none
+		sourceColumn: weekday_number
+
+		annotation SummarizationSetBy = User
+
+	/// Dia da semana.
+	column weekday_name
+		dataType: string
+		lineageTag: b40109d6-ea50-59e4-8b36-30a4ac47bff2
+		summarizeBy: none
+		sourceColumn: weekday_name
+		sortByColumn: weekday_number
+
+		annotation SummarizationSetBy = User
+
+	/// Sábado ou domingo.
+	column is_weekend
+		dataType: boolean
+		lineageTag: 0be34f81-19c8-5d31-b18a-e54f8ca9dfcd
+		summarizeBy: none
+		sourceColumn: is_weekend
+
+		annotation SummarizationSetBy = User
+
+	/// 13 semanas completas (29/02 a 29/05/2016), recorte usado nas tendências.
+	column is_main_period
+		dataType: boolean
+		lineageTag: 569c1a1b-9f11-5db3-96e4-e4bf5411a2f4
+		summarizeBy: none
+		sourceColumn: is_main_period
+
+		annotation SummarizationSetBy = User
+
+	partition dim_date = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document ( File.Contents ( PastaDados & "dim_date.parquet" ) ),
+				    Colunas = Table.SelectColumns ( Fonte, {"date", "year", "month_number", "month_name", "month_year_label", "year_month_sort", "month_start", "week_start", "iso_year_week", "week_label", "weekday_number", "weekday_name", "is_weekend", "is_main_period"} ),
+				    Tipos = Table.TransformColumnTypes ( Colunas, {{"date", type date}, {"year", Int64.Type}, {"month_number", Int64.Type}, {"month_name", type text}, {"month_year_label", type text}, {"year_month_sort", Int64.Type}, {"month_start", type date}, {"week_start", type date}, {"iso_year_week", Int64.Type}, {"week_label", type text}, {"weekday_number", Int64.Type}, {"weekday_name", type text}, {"is_weekend", type logical}, {"is_main_period", type logical}} )
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table
+
