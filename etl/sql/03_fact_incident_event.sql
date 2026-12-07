@@ -27,6 +27,8 @@ SELECT
     -- com dim_group no modelo, para evitar caminho ambíguo via fact_incident).
     COALESCE(o.assignment_group, 'Não informado')                  AS event_group_name,
     COALESCE(o.assigned_to, 'Não informado')                       AS event_analyst_name,
+    COALESCE(o.assignment_group, 'Not informed')                   AS event_group_name_en,
+    COALESCE(o.assigned_to, 'Not informed')                        AS event_analyst_name_en,
     o.sys_updated_at                                               AS updated_at,
     CAST(o.sys_updated_at AS DATE)                                 AS updated_date,
     o.sys_updated_by                                               AS updated_by,

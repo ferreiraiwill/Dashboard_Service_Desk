@@ -58,13 +58,32 @@ table dim_state
 
 		annotation SummarizationSetBy = User
 
+	/// Rótulo em inglês de estado (versão EN do relatório).
+	column estado_en
+		dataType: string
+		lineageTag: 4f4a1389-8467-5b57-a43d-85678b987f0e
+		summarizeBy: none
+		sourceColumn: estado_en
+		sortByColumn: state_order
+
+		annotation SummarizationSetBy = User
+
+	/// Rótulo em inglês de fase (versão EN do relatório).
+	column fase_en
+		dataType: string
+		lineageTag: 1a8b2bb3-a793-547c-b4fc-6215a26e6c86
+		summarizeBy: none
+		sourceColumn: fase_en
+
+		annotation SummarizationSetBy = User
+
 	partition dim_state = m
 		mode: import
 		source =
 				let
 				    Fonte = Parquet.Document ( File.Contents ( PastaDados & "dim_state.parquet" ) ),
-				    Colunas = Table.SelectColumns ( Fonte, {"state_key", "estado", "fase", "incident_state", "is_waiting", "state_order"} ),
-				    Tipos = Table.TransformColumnTypes ( Colunas, {{"state_key", Int64.Type}, {"estado", type text}, {"fase", type text}, {"incident_state", type text}, {"is_waiting", type logical}, {"state_order", Int64.Type}} )
+				    Colunas = Table.SelectColumns ( Fonte, {"state_key", "estado", "estado_en", "fase", "fase_en", "incident_state", "is_waiting", "state_order"} ),
+				    Tipos = Table.TransformColumnTypes ( Colunas, {{"state_key", Int64.Type}, {"estado", type text}, {"estado_en", type text}, {"fase", type text}, {"fase_en", type text}, {"incident_state", type text}, {"is_waiting", type logical}, {"state_order", Int64.Type}} )
 				in
 				    Tipos
 

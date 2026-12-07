@@ -276,58 +276,79 @@ table _Medidas
 		lineageTag: 7ea53503-2ec5-5a92-a4be-0909d1b9f959
 
 	/// Texto de apoio do cartão de incidentes.
-	measure 'Subtítulo Incidentes' = FORMAT ( [Incidentes Fora do SLA], "#,0" ) & " fora do SLA"
+	measure 'Subtítulo Incidentes' =
+			VAR _EN = [Idioma Atual] = "EN"
+			VAR _N = [Incidentes Fora do SLA]
+			RETURN
+			    IF ( _EN, FORMAT ( _N, "#,0", "en-US" ) & " SLA breaches", FORMAT ( _N, "#,0" ) & " fora do SLA" )
 		displayFolder: 8. Rótulos e cores
 		lineageTag: 73999780-8704-5f25-8886-0f8418b9586b
 
 	/// Distância do SLA para a meta, com ícone (status nunca só por cor).
 	measure 'Subtítulo SLA' =
+			VAR _EN = [Idioma Atual] = "EN"
 			VAR _Dif = [SLA vs Meta (p.p.)]
 			RETURN
 			    IF (
 			        NOT ISBLANK ( _Dif ),
-			        IF ( _Dif >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( _Dif ), "0.0" ) & " p.p. vs meta"
+			        IF ( _Dif >= 0, "▲ ", "▼ " )
+			            & IF ( _EN, FORMAT ( ABS ( _Dif ), "0.0", "en-US" ) & " p.p. vs target", FORMAT ( ABS ( _Dif ), "0.0" ) & " p.p. vs meta" )
 			    )
 		displayFolder: 8. Rótulos e cores
 		lineageTag: 8755fd57-c8b5-5496-80a9-a4112c270bdf
 
 	/// Texto de apoio do cartão de MTTR: status (ícone + rótulo) e meta.
 	measure 'Subtítulo MTTR' =
+			VAR _EN = [Idioma Atual] = "EN"
 			VAR _N = [Nível MTTR]
 			RETURN
 			    IF (
 			        NOT ISBLANK ( _N ),
-			        SWITCH ( _N, 1, "✔ Na meta", 2, "▲ Atenção", "✖ Crítico" )
-			            & " (≤ " & FORMAT ( [Meta MTTR Mediana (h)], "0" ) & " h)"
+			        IF (
+			            _EN,
+			            SWITCH ( _N, 1, "✔ On target", 2, "▲ Attention", "✖ Critical" ) & " (≤ " & FORMAT ( [Meta MTTR Mediana (h)], "0", "en-US" ) & " h" & ")",
+			            SWITCH ( _N, 1, "✔ Na meta", 2, "▲ Atenção", "✖ Crítico" ) & " (≤ " & FORMAT ( [Meta MTTR Mediana (h)], "0" ) & " h" & ")"
+			        )
 			    )
 		displayFolder: 8. Rótulos e cores
 		lineageTag: 22f89933-5350-5aef-a227-0ab3286c5775
 
 	/// Texto de apoio do cartão de backlog.
-	measure 'Subtítulo Backlog' = "Pico: " & FORMAT ( [Backlog Pico], "#,0" )
+	measure 'Subtítulo Backlog' =
+			VAR _EN = [Idioma Atual] = "EN"
+			RETURN
+			    IF ( _EN, "Peak: " & FORMAT ( [Backlog Pico], "#,0", "en-US" ), "Pico: " & FORMAT ( [Backlog Pico], "#,0" ) )
 		displayFolder: 8. Rótulos e cores
 		lineageTag: fa51389c-a41d-542d-9563-afae9da6ee70
 
 	/// Texto de apoio do cartão de reabertura: status (ícone + rótulo) e meta.
 	measure 'Subtítulo Reabertura' =
+			VAR _EN = [Idioma Atual] = "EN"
 			VAR _N = [Nível Reabertura]
 			RETURN
 			    IF (
 			        NOT ISBLANK ( _N ),
-			        SWITCH ( _N, 1, "✔ Na meta", 2, "▲ Atenção", "✖ Crítico" )
-			            & " (≤ " & FORMAT ( [Meta Reabertura %], "0%" ) & ")"
+			        IF (
+			            _EN,
+			            SWITCH ( _N, 1, "✔ On target", 2, "▲ Attention", "✖ Critical" ) & " (≤ " & FORMAT ( [Meta Reabertura %], "0%", "en-US" ) & ")",
+			            SWITCH ( _N, 1, "✔ Na meta", 2, "▲ Atenção", "✖ Crítico" ) & " (≤ " & FORMAT ( [Meta Reabertura %], "0%" ) & ")"
+			        )
 			    )
 		displayFolder: 8. Rótulos e cores
 		lineageTag: 116739d4-d9b8-5a1a-a162-efaadce2cac0
 
 	/// Texto de apoio do cartão de reatribuição: status (ícone + rótulo) e meta.
 	measure 'Subtítulo Reatribuição' =
+			VAR _EN = [Idioma Atual] = "EN"
 			VAR _N = [Nível Reatribuição]
 			RETURN
 			    IF (
 			        NOT ISBLANK ( _N ),
-			        SWITCH ( _N, 1, "✔ Na meta", 2, "▲ Atenção", "✖ Crítico" )
-			            & " (≤ " & FORMAT ( [Meta Reatribuição Média], "0.0" ) & ")"
+			        IF (
+			            _EN,
+			            SWITCH ( _N, 1, "✔ On target", 2, "▲ Attention", "✖ Critical" ) & " (≤ " & FORMAT ( [Meta Reatribuição Média], "0.0", "en-US" ) & ")",
+			            SWITCH ( _N, 1, "✔ Na meta", 2, "▲ Atenção", "✖ Crítico" ) & " (≤ " & FORMAT ( [Meta Reatribuição Média], "0.0" ) & ")"
+			        )
 			    )
 		displayFolder: 8. Rótulos e cores
 		lineageTag: 4b222c4a-9fea-5803-aa50-b3a1801888dc
@@ -343,22 +364,46 @@ table _Medidas
 		lineageTag: d8e97423-af5b-5a25-b74f-a19f9f4b3bd8
 
 	/// Título dinâmico da página de detalhe.
-	measure 'Título do Incidente' = "Incidente " & SELECTEDVALUE ( fact_incident[incident_number], "— selecione um incidente" )
+	measure 'Título do Incidente' =
+			VAR _EN = [Idioma Atual] = "EN"
+			RETURN
+			    IF (
+			        _EN,
+			        "Incident " & SELECTEDVALUE ( fact_incident[incident_number], "— select an incident" ),
+			        "Incidente " & SELECTEDVALUE ( fact_incident[incident_number], "— selecione um incidente" )
+			    )
 		displayFolder: 8. Rótulos e cores
 		lineageTag: 0840a1ce-5c59-5149-b3a3-f2496c784593
 
 	/// Prioridade do incidente em foco. Usa RELATED porque o filtro de drill-through está na fato e não chega à dimensão.
-	measure 'Prioridade do Incidente' = IF ( HASONEVALUE ( fact_incident[incident_number] ), MAXX ( fact_incident, RELATED ( dim_priority[prioridade] ) ), "—" )
+	measure 'Prioridade do Incidente' =
+			VAR _EN = [Idioma Atual] = "EN"
+			RETURN
+			    IF (
+			        HASONEVALUE ( fact_incident[incident_number] ),
+			        IF ( _EN, MAXX ( fact_incident, RELATED ( dim_priority[prioridade_en] ) ), MAXX ( fact_incident, RELATED ( dim_priority[prioridade] ) ) ),
+			        "—"
+			    )
 		displayFolder: 8. Rótulos e cores
 		lineageTag: f9588acf-281c-54d6-ac69-327c06bf3b86
 
 	/// Grupo final do incidente em foco (RELATED a partir da fato, pelo mesmo motivo).
-	measure 'Grupo Final do Incidente' = IF ( HASONEVALUE ( fact_incident[incident_number] ), MAXX ( fact_incident, RELATED ( dim_group[group_name] ) ), "—" )
+	measure 'Grupo Final do Incidente' =
+			VAR _EN = [Idioma Atual] = "EN"
+			RETURN
+			    IF (
+			        HASONEVALUE ( fact_incident[incident_number] ),
+			        IF ( _EN, MAXX ( fact_incident, RELATED ( dim_group[group_name_en] ) ), MAXX ( fact_incident, RELATED ( dim_group[group_name] ) ) ),
+			        "—"
+			    )
 		displayFolder: 8. Rótulos e cores
 		lineageTag: a005052b-4479-5627-affb-348296c4dbf1
 
 	/// Resultado de SLA do incidente selecionado.
-	measure 'Status SLA do Incidente' = SELECTEDVALUE ( fact_incident[status_sla], "—" )
+	measure 'Status SLA do Incidente' =
+			VAR _EN = [Idioma Atual] = "EN"
+			RETURN
+			    IF ( _EN, SELECTEDVALUE ( fact_incident[status_sla_en], "—" ), SELECTEDVALUE ( fact_incident[status_sla], "—" ) )
 		displayFolder: 8. Rótulos e cores
 		lineageTag: 1e678ac1-945a-59b9-8d30-b2b47effbfde
 
@@ -530,18 +575,8 @@ table _Medidas
 		displayFolder: 8. Rótulos e cores
 		lineageTag: 2a9ffa41-60e3-4e4f-9442-a0d1340ee4fc
 
-	column Medidas
-		dataType: string
-		isHidden
-		lineageTag: 45a03ae0-fa8b-5e89-a58e-e0b4ddf41bcd
-		summarizeBy: none
-		sourceColumn: Medidas
-
-		annotation SummarizationSetBy = Automatic
-
 	/// Média de incidentes por semana entre as semanas visíveis no visual (mesma conta da linha média do gráfico).
-	measure 'Média Semanal de Incidentes' =
-			AVERAGEX ( ALLSELECTED ( dim_date[week_start] ), [Incidentes] )
+	measure 'Média Semanal de Incidentes' = AVERAGEX ( ALLSELECTED ( dim_date[week_start] ), [Incidentes] )
 		formatString: #,0
 		displayFolder: 1. Volume
 		lineageTag: 3c8e1f52-9a4d-4b7e-8c21-6d5f0e9b7a13
@@ -553,6 +588,21 @@ table _Medidas
 			    IF ( NOT ISBLANK ( _Inc ), IF ( _Inc > [Média Semanal de Incidentes], "#FBB315", "#274C77" ) )
 		displayFolder: 8. Rótulos e cores
 		lineageTag: 9b2d4c6e-1f3a-4e5b-8d7c-0a1b2c3d4e5f
+
+	column Medidas
+		dataType: string
+		isHidden
+		lineageTag: 45a03ae0-fa8b-5e89-a58e-e0b4ddf41bcd
+		summarizeBy: none
+		sourceColumn: Medidas
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Idioma da página (EN padrão, PT): lido da tabela desconectada dim_idioma, filtrada em cada página.
+	measure 'Idioma Atual' = SELECTEDVALUE ( dim_idioma[idioma], "EN" )
+		isHidden
+		displayFolder: 8. Rótulos e cores
+		lineageTag: 5d0f6a1e-2b3c-4d5e-8f90-1a2b3c4d5e6f
 
 	partition _Medidas = m
 		mode: import

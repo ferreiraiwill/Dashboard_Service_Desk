@@ -21,13 +21,22 @@ table dim_analyst
 
 		annotation SummarizationSetBy = User
 
+	/// Rótulo em inglês de analyst_name (versão EN do relatório).
+	column analyst_name_en
+		dataType: string
+		lineageTag: 7924b8d6-b501-573b-9e0e-79776f8c2fda
+		summarizeBy: none
+		sourceColumn: analyst_name_en
+
+		annotation SummarizationSetBy = User
+
 	partition dim_analyst = m
 		mode: import
 		source =
 				let
 				    Fonte = Parquet.Document ( File.Contents ( PastaDados & "dim_analyst.parquet" ) ),
-				    Colunas = Table.SelectColumns ( Fonte, {"analyst_key", "analyst_name"} ),
-				    Tipos = Table.TransformColumnTypes ( Colunas, {{"analyst_key", Int64.Type}, {"analyst_name", type text}} )
+				    Colunas = Table.SelectColumns ( Fonte, {"analyst_key", "analyst_name", "analyst_name_en"} ),
+				    Tipos = Table.TransformColumnTypes ( Colunas, {{"analyst_key", Int64.Type}, {"analyst_name", type text}, {"analyst_name_en", type text}} )
 				in
 				    Tipos
 

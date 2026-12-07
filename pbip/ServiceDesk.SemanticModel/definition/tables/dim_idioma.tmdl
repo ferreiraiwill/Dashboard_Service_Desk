@@ -1,0 +1,25 @@
+/// Idioma do relatório (desconectada). Cada página filtra EN ou PT; as medidas de texto leem SELECTEDVALUE ( dim_idioma[idioma] ).
+table dim_idioma
+	isHidden
+	lineageTag: 21fd5ebe-3cb4-5f1e-bf3a-b9f5f4c5cf68
+
+	/// Código do idioma: EN (padrão) ou PT.
+	column idioma
+		dataType: string
+		isHidden
+		lineageTag: 0de0ee9e-b877-54c7-b446-f0c094bda617
+		summarizeBy: none
+		sourceColumn: idioma
+
+		annotation SummarizationSetBy = User
+
+	partition dim_idioma = m
+		mode: import
+		source =
+				let
+				    Fonte = #table ( type table [ idioma = text ], { { "EN" }, { "PT" } } )
+				in
+				    Fonte
+
+	annotation PBI_ResultType = Table
+

@@ -1,14 +1,22 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/pagesMetadata/1.1.0/schema.json",
   "pageOrder": [
-    "capa",
-    "visao_executiva",
-    "sla_por_grupo",
-    "fluxo_incidente",
-    "ping_pong",
-    "base_conhecimento",
-    "detalhe_incidente",
-    "sobre"
+    "capa_en",
+    "visao_executiva_en",
+    "sla_por_grupo_en",
+    "fluxo_incidente_en",
+    "ping_pong_en",
+    "base_conhecimento_en",
+    "detalhe_incidente_en",
+    "sobre_en",
+    "capa_pt",
+    "visao_executiva_pt",
+    "sla_por_grupo_pt",
+    "fluxo_incidente_pt",
+    "ping_pong_pt",
+    "base_conhecimento_pt",
+    "detalhe_incidente_pt",
+    "sobre_pt"
   ],
-  "activePageName": "capa"
+  "activePageName": "capa_en"
 }

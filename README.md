@@ -42,7 +42,7 @@ backlog, reabertura, reatribuição entre grupos e uso da base de conhecimento.
 
 ## O relatório
 
-Uma capa e sete páginas em **1920 × 1080** no Power BI Desktop, salvas como **PBIP** (relatório em PBIR e modelo em TMDL, ambos texto e versionados).
+Relatório **bilíngue (inglês padrão / português)**: uma capa e sete páginas em **1920 × 1080** no Power BI Desktop, salvas como **PBIP** (relatório em PBIR e modelo em TMDL, ambos texto e versionados).
 O público são os **gestores das áreas**: toda página tem formatação condicional que mostra, de imediato, o que está na meta e o que pede ação.
 
 | Página | Responde | |
@@ -62,7 +62,15 @@ O público são os **gestores das áreas**: toda página tem formatação condic
 <tr><td><img src="docs/img/03_fluxo_incidente.png" alt="Fluxo do incidente"></td><td><img src="docs/img/06_detalhe_incidente.png" alt="Detalhe do incidente"></td></tr>
 </table>
 
-**Modelo semântico:** 72 medidas DAX em 9 pastas de exibição, todas com descrição. O catálogo completo está em
+**Idioma:** o switch de bandeiras (🇺🇸 ⇄ 🇧🇷), na capa e na navegação, leva à mesma página no outro idioma.
+O gerador monta cada página duas vezes (EN e PT). Cada página filtra a tabela desconectada `dim_idioma`, e as
+medidas de texto (subtítulos dos cartões, título e status do incidente) respondem no idioma da página, com números
+formatados em `en-US` no inglês. Os rótulos que vêm dos dados usam colunas `_en` criadas no ETL
+([dicionário](docs/data_dictionary.md#colunas-em-inglês-switch-de-idioma)). A versão PT fica fora das abas e só é
+acessada pelo switch. O separador decimal dos valores numéricos e os nomes de mês nos eixos seguem o idioma de quem
+abre o relatório no Power BI Service (no Desktop, o do modelo, pt-BR). [Visão executiva em PT](docs/img/01_visao_executiva_pt.png).
+
+**Modelo semântico:** 73 medidas DAX em 9 pastas de exibição, todas com descrição. O catálogo completo está em
 [`docs/medidas_dax.md`](docs/medidas_dax.md), gerado a partir do TMDL. Outras escolhas de modelagem:
 medidas implícitas desabilitadas, chaves técnicas ocultas, `dim_date` marcada como tabela de datas e
 ordenação por colunas numéricas (meses, dias, prioridade, estados).
@@ -204,7 +212,7 @@ Para regenerar o relatório (layout e formatação), com o Power BI Desktop fech
 ├── tests/test_quality.py
 ├── pbip/
 │   ├── ServiceDesk.pbip      # abra este arquivo no Power BI Desktop
-│   ├── ServiceDesk.SemanticModel/   # modelo em TMDL (tabelas, relações, 72 medidas)
+│   ├── ServiceDesk.SemanticModel/   # modelo em TMDL (tabelas, relações, 73 medidas)
 │   └── ServiceDesk.Report/          # relatório em PBIR (7 páginas, tema)
 ├── tools/gerar_doc_medidas.py      # TMDL → docs/medidas_dax.md
 ├── tools/gerar_relatorio.py        # gera o relatório PBIR (layout, tema, formatação condicional)

@@ -150,9 +150,71 @@ def container(title=None, bg=True, pad=(8, 8, 12, 12), fill=CARD, radius=14, hea
 
 
 # Página / visual -------------------------------------------------------------------------------
-NAV_PAGES = [("visao_executiva", "Visão executiva"), ("sla_por_grupo", "SLA por grupo"),
-             ("fluxo_incidente", "Fluxo do incidente"), ("ping_pong", "Ping-pong"),
-             ("base_conhecimento", "Conhecimento"), ("sobre", "Sobre")]
+# Idioma ---------------------------------------------------------------------------------------
+# O relatório é gerado duas vezes: EN (padrão, primeiro) e PT. Cada página filtra dim_idioma e tem um
+# switch (bandeira EUA ⇄ bandeira Brasil) que leva à mesma página no outro idioma.
+LANGS = ("EN", "PT")
+LANG = "EN"
+# colunas com rótulo traduzido no ETL (coluna_en)
+EN_COLS = {"prioridade", "prioridade_nome", "estado", "fase", "group_name", "analyst_name", "category",
+           "grupo_origem", "grupo_destino", "canal", "month_year_label", "status_sla", "uso_base_conhecimento",
+           "passou_por_espera", "faixa_reatribuicao", "event_group_name", "event_analyst_name"}
+
+
+def t(pt, en):
+    """Texto no idioma em construção."""
+    return en if LANG == "EN" else pt
+
+
+def C(table, col):
+    """Coluna de rótulo no idioma em construção (usa coluna_en na versão EN)."""
+    return CF(table, col + "_en" if LANG == "EN" and col in EN_COLS else col)
+
+
+def other(lang):
+    return "PT" if lang == "EN" else "EN"
+
+
+NAV_PAGES = [("visao_executiva", "Visão executiva", "Executive view"), ("sla_por_grupo", "SLA por grupo", "SLA by group"),
+             ("fluxo_incidente", "Fluxo do incidente", "Incident flow"), ("ping_pong", "Ping-pong", "Ping-pong"),
+             ("base_conhecimento", "Conhecimento", "Knowledge"), ("sobre", "Sobre", "About")]
+
+
+def flag_us(x, y, w=27, h=18):
+    st = h / 13
+    stripes = "".join(f'<rect x="{x}" y="{y + k * st:.3f}" width="{w}" height="{st:.3f}" fill="#FFFFFF"/>'
+                      for k in range(1, 13, 2))
+    cw, ch = w * 0.4, st * 7
+    stars = "".join(f'<circle cx="{x + 1.4 + c * 2.6 + (r % 2) * 1.3:.2f}" cy="{y + 1.2 + r * 1.85:.2f}" r="0.45" '
+                    f'fill="#FFFFFF"/>' for r in range(5) for c in range(4 - r % 2))
+    return (f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="#B22234"/>{stripes}'
+            f'<rect x="{x}" y="{y}" width="{cw:.2f}" height="{ch:.2f}" fill="#3C3B6E"/>{stars}')
+
+
+def flag_br(x, y, w=27, h=18):
+    cx, cy = x + w / 2, y + h / 2
+    return (f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="#009C3B"/>'
+            f'<polygon points="{x + 2.2},{cy} {cx},{y + 1.7} {x + w - 2.2},{cy} {cx},{y + h - 1.7}" fill="#FFDF00"/>'
+            f'<circle cx="{cx}" cy="{cy}" r="4.7" fill="#002776"/>'
+            f'<path d="M{cx - 4.6} {cy - 0.6} Q{cx} {cy - 2.4} {cx + 4.6} {cy + 0.9}" stroke="#FFFFFF" '
+            f'stroke-width="0.9" fill="none"/>')
+
+
+def switch_svg(active):
+    """Pílula branca: bandeira EUA | trilho com botão | bandeira Brasil. O lado ativo fica nítido."""
+    en = active == "EN"
+    knob = 52 if en else 68
+    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 40" width="360" height="120">'
+            '<defs><clipPath id="fu"><rect x="10" y="11" width="27" height="18" rx="2.5"/></clipPath>'
+            '<clipPath id="fb"><rect x="83" y="11" width="27" height="18" rx="2.5"/></clipPath></defs>'
+            f'<rect x="1" y="1" width="118" height="38" rx="19" fill="#FFFFFF" stroke="{AXIS}" stroke-width="1.2"/>'
+            f'<g clip-path="url(#fu)" opacity="{1 if en else 0.35}">{flag_us(10, 11)}</g>'
+            f'<g clip-path="url(#fb)" opacity="{0.35 if en else 1}">{flag_br(83, 11)}</g>'
+            f'<rect x="44" y="13" width="32" height="14" rx="7" fill="{NAVY}"/>'
+            f'<circle cx="{knob}" cy="20" r="5.2" fill="{YELLOW}"/></svg>')
+
+
+SWITCH_IMG = {"EN": "switch_en.svg", "PT": "switch_pt.svg"}
 GITHUB = "https://github.com/ferreiraiwill/portfolio-bi-01-service-desk"
 LINKEDIN = "https://www.linkedin.com/in/ferreirawilson/"
 LINKEDIN_IMG = "linkedin.svg"
@@ -206,8 +268,9 @@ HOVER, PRESS = CREAM, YELLOW  # estados dos botões: passar o mouse / clicar (am
 
 
 class Page:
-    def __init__(self, name, display, extra=None):
-        self.name, self.display, self.extra = name, display, extra or {}
+    def __init__(self, base, display, extra=None):
+        self.lang, self.base = LANG, base
+        self.name, self.display, self.extra = f"{base}_{LANG.lower()}", display, extra or {}
         self.visuals = []
         self.z = 0
 
@@ -239,20 +302,34 @@ class Page:
                  objects={"general": [{"properties": {"paragraphs": [{"textRuns": [{"value": ""}]}]}}]},
                  cobj=container(fill=WHITE, radius=18, header=False, pad=(0, 0, 0, 0)))
         self.button(NAV_X - 6, 18, NAV_W + 14, 34, "Service Desk", page="capa", size=15, align="left",
-                    font="Segoe UI Semibold", tooltip="Voltar à capa")
-        self.text(NAV_X + 4, 50, NAV_W, 20, [[("Operação ServiceNow", 8, STEEL, "Segoe UI")]])
+                    font="Segoe UI Semibold", tooltip=t("Voltar à capa", "Back to cover"))
+        self.text(NAV_X + 4, 50, NAV_W, 20, [[(t("Operação ServiceNow", "ServiceNow operations"), 8, STEEL, "Segoe UI")]])
         y = 92
         if back:
-            self.button(NAV_X, y, NAV_W, 30, "← Voltar", back=True)
+            self.button(NAV_X, y, NAV_W, 30, t("← Voltar", "← Back"), back=True)
             y += 44
-        for name, label in NAV_PAGES:
-            self.button(NAV_X, y, NAV_W, 30, label, page=name, current=(name == self.name))
+        for name, pt, en in NAV_PAGES:
+            self.button(NAV_X, y, NAV_W, 30, t(pt, en), page=name, current=(name == self.base))
             y += 36
         y += 14
         for spec in nav_slicers:
             self.slicer(NAV_X - 4, y, NAV_W + 8, 58, *spec)
             y += 64
+        self.lang_switch(NAV_X + (NAV_W - 96) / 2, 606, 96, 32)
         self.signature(NAV_X, 656, 26, 8.5, NAVY, NAV_W - 32)
+
+    def lang_switch(self, x, y, w, h):
+        """Switch de idioma: bandeira dos EUA ⇄ bandeira do Brasil; leva à mesma página no outro idioma."""
+        cobj = container(bg=False, header=False, pad=(0, 0, 0, 0))
+        cobj["visualLink"] = [{"properties": {
+            "show": b(True), "type": s("PageNavigation"),
+            "navigationSection": s(f"{self.base}_{other(self.lang).lower()}"),
+            "tooltip": s(t("Switch to English", "Mudar para português")), "showDefaultTooltip": b(False)}}]
+        self.add("image", x, y, w, h, cobj=cobj, objects={
+            "general": [{"properties": {"imageUrl": {"expr": {"ResourcePackageItem": {
+                "PackageName": "RegisteredResources", "PackageType": 1,
+                "ItemName": SWITCH_IMG[self.lang]}}}}}],
+            "imageScaling": [{"properties": {"imageScalingType": s("Fit")}}]})
 
     def image(self, x, y, w, h, item, url=None, tooltip=None):
         """Imagem registrada no relatório; com url, vira botão (ação 'Web URL')."""
@@ -305,7 +382,7 @@ class Page:
         }
         link = {"show": b(True), "type": s("Back" if back else "PageNavigation")}
         if page:
-            link["navigationSection"] = s(page)
+            link["navigationSection"] = s(f"{page}_{self.lang.lower()}")
         if tooltip:
             link["tooltip"] = s(tooltip)
             link["showDefaultTooltip"] = b(False)
@@ -371,7 +448,7 @@ class Page:
             it = dict(it)
             self.kpi(MX + idx * (w + GAP), y, w, h, size=size, **it)
 
-    def slicer(self, x, y, w, h, t, c, title, mode="Dropdown"):
+    def slicer(self, x, y, w, h, tb, c, title, mode="Dropdown"):
         objects = {
             "data": [{"properties": {"mode": s(mode)}}],
             "header": [{"properties": {"show": b(True), "text": s(title), "fontColor": color(STEEL), "textSize": n(9),
@@ -380,7 +457,7 @@ class Page:
                                       "background": color(WHITE)}}],
             "selection": [{"properties": {"singleSelect": b(False), "selectAllCheckboxEnabled": b(True)}}],
         }
-        self.add("slicer", x, y, w, h, query={"Values": {"projections": [proj(CF(t, c), active=True)]}},
+        self.add("slicer", x, y, w, h, query={"Values": {"projections": [proj(C(tb, c), active=True)]}},
                  objects=objects, cobj=container(bg=False, pad=(2, 2, 4, 4), header=False))
 
     def priority_buttons(self, x, y, w, h):
@@ -406,7 +483,7 @@ class Page:
             "selection": [{"properties": {"strictSingleSelect": b(False), "selectAllCheckboxEnabled": b(False)}}],
         }
         self.add("advancedSlicerVisual", x, y, w, h,
-                 query={"Values": {"projections": [proj(CF("dim_priority", "prioridade_nome"), active=True)]}},
+                 query={"Values": {"projections": [proj(C("dim_priority", "prioridade_nome"), active=True)]}},
                  objects=objects, cobj=container(bg=False, pad=(0, 0, 0, 0), header=False))
 
     def tiles(self, x, y, w, h, t, c):
@@ -540,6 +617,10 @@ class Page:
         page = {"$schema": PSCHEMA, "name": self.name, "displayName": self.display, "displayOption": "FitToPage",
                 "height": round(H * SCALE), "width": round(W * SCALE)}
         page.update(self.extra)
+        lang_f = cat_filter("dim_idioma", "idioma", [f"'{self.lang}'"])
+        lang_f.update({"isHiddenInViewMode": True, "isLockedInViewMode": True})
+        page.setdefault("filterConfig", {"filters": []})
+        page["filterConfig"] = {"filters": page["filterConfig"]["filters"] + [lang_f]}
         wj(d / "page.json", page)
         for v in self.visuals:
             wj(d / "visuals" / v["name"] / "visual.json", v)
@@ -550,299 +631,382 @@ def wj(path, obj):
     path.write_text(json.dumps(obj, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
-# Campos comuns ------------------------------------------------------------------------------------
-DATE, WEEK = CF("dim_date", "date"), CF("dim_date", "week_start")
-PRIO = CF("dim_priority", "prioridade")
-GROUP, ANALYST = CF("dim_group", "group_name"), CF("dim_analyst", "analyst_name")
-FAIXA = CF("fact_incident", "faixa_reatribuicao")
-ESPERA = CF("fact_incident", "passou_por_espera")
-ARTIGO = CF("fact_incident", "uso_base_conhecimento")
-NAV_STD = [("dim_date", "month_year_label", "Mês de abertura"), ("dim_group", "group_name", "Grupo final")]
+# Páginas (geradas por idioma) --------------------------------------------------------------------------------
 half = (MW - GAP) / 2
 TOP, KPI_H = 88, 92
 R2 = TOP + KPI_H + GAP           # 192
 ROW_H = (H - 16 - R2 - GAP) / 2  # 250
 R3 = R2 + ROW_H + GAP
+DATE, WEEK = CF("dim_date", "date"), CF("dim_date", "week_start")
+PX, PY, PW, PH = 712, 96, 488, 500  # painel branco da capa
 
-pages = []
 
-# 0. Capa ---------------------------------------------------------------------------------------------
-p = Page("capa", "Capa")
-p.image(0, 0, W, H, COVER_IMG)  # fundo: degradê, pontos, arcos, faixa de cores, sparkline e sombra do painel
-p.text(80, 104, 560, 24, [[("PORTFÓLIO DE BI  ·  PROJETO 1 DE 5", 10, SKY, "Segoe UI Semibold")]])
-p.text(80, 130, 600, 150, [[("Operação de", 38, WHITE, "Segoe UI Semibold")],
-                           [("Service Desk", 38, WHITE, "Segoe UI Semibold")]])
-p.text(80, 278, 560, 40, [[("Onde o SLA quebra, e por quê?", 22, YELLOW, "Segoe UI")]])
-p.text(80, 326, 540, 70, [[("Log real e anonimizado de uma instância ServiceNow: 141.712 atualizações de 24.918 "
-                            "incidentes. Python + DuckDB → modelo estrela → Power BI, com 53 testes de qualidade "
-                            "e formatação condicional para decisão.", 11, ICE, "Segoe UI")]])
-p.button(80, 408, 250, 48, "Entrar no relatório  →", page="visao_executiva", size=13, base=YELLOW, fg=NAVY,
-         font="Segoe UI Semibold", hover=WHITE, press=CREAM)
-p.text(80, 474, 560, 24, [[("Visão executiva  ·  SLA por grupo  ·  Fluxo  ·  Ping-pong  ·  Conhecimento  ·  Sobre",
-                            9, SKY, "Segoe UI")]])
-p.signature(80, 614, 36, 12, WHITE, 300)
-# painel branco com os números do período
-PX, PY, PW, PH = 712, 96, 488, 500
-p.add("textbox", PX, PY, PW, PH,
-      objects={"general": [{"properties": {"paragraphs": [{"textRuns": [{"value": ""}]}]}}]},
-      cobj=container(fill=WHITE, radius=18, header=False, pad=(0, 0, 0, 0)))
-p.text(PX + 24, PY + 20, PW - 48, 28, [[("O período em números", 13, NAVY, "Segoe UI Semibold")]])
-cw, ch = (PW - 48 - GAP) / 2, 132
-for idx, it in enumerate([
-        dict(measure="Incidentes", label="Incidentes", sub="Subtítulo Incidentes"),
-        dict(measure="SLA %", label="SLA cumprido", sub="Subtítulo SLA", subcolor="Cor Status SLA",
-             valcolor="Cor Status SLA"),
-        dict(measure="MTTR Mediana (h)", label="MTTR mediano (h)", sub="Subtítulo MTTR", subcolor="Cor Texto MTTR",
+def build_pages():
+    """Monta as páginas no idioma de LANG (t() escolhe o texto; C() escolhe a coluna de rótulo)."""
+    pages = []
+    PRIO = C("dim_priority", "prioridade")
+    GROUP, ANALYST = C("dim_group", "group_name"), C("dim_analyst", "analyst_name")
+    FAIXA = C("fact_incident", "faixa_reatribuicao")
+    ESPERA = C("fact_incident", "passou_por_espera")
+    ARTIGO = C("fact_incident", "uso_base_conhecimento")
+    MONTH = ("dim_date", "month_year_label", t("Mês de abertura", "Opening month"))
+    NAV_STD = [MONTH, ("dim_group", "group_name", t("Grupo final", "Final group"))]
+    INC, SLA_LBL = t("Incidentes", "Incidents"), t("SLA cumprido", "SLA met")
+    MTTR_LBL, REATR_LBL = t("MTTR mediano (h)", "Median MTTR (h)"), t("Reatribuição média", "Avg. reassignments")
+
+    # 0. Capa -------------------------------------------------------------------------------------------
+    p = Page("capa", t("Capa", "Cover"))
+    p.image(0, 0, W, H, COVER_IMG)  # fundo: degradê, pontos, arcos, faixa de cores, sparkline e sombra do painel
+    p.lang_switch(PX + PW - 100, 38, 100, 34)
+    p.text(80, 104, 560, 24, [[(t("PORTFÓLIO DE BI  ·  PROJETO 1 DE 5", "BI PORTFOLIO  ·  PROJECT 1 OF 5"), 10, SKY,
+                                "Segoe UI Semibold")]])
+    p.text(80, 130, 600, 150, [[(t("Operação de", "Service Desk"), 38, WHITE, "Segoe UI Semibold")],
+                               [(t("Service Desk", "Operations"), 38, WHITE, "Segoe UI Semibold")]])
+    p.text(80, 278, 560, 40, [[(t("Onde o SLA quebra, e por quê?", "Where does the SLA break, and why?"), 22, YELLOW,
+                                "Segoe UI")]])
+    p.text(80, 326, 540, 70, [[(t(
+        "Log real e anonimizado de uma instância ServiceNow: 141.712 atualizações de 24.918 incidentes. "
+        "Python + DuckDB → modelo estrela → Power BI, com 53 testes de qualidade e formatação condicional para decisão.",
+        "Real, anonymized event log from a ServiceNow instance: 141,712 updates of 24,918 incidents. "
+        "Python + DuckDB → star schema → Power BI, with 53 data quality tests and decision-ready conditional "
+        "formatting."), 11, ICE, "Segoe UI")]])
+    p.button(80, 408, 250, 48, t("Entrar no relatório  →", "Enter the report  →"), page="visao_executiva", size=13,
+             base=YELLOW, fg=NAVY, font="Segoe UI Semibold", hover=WHITE, press=CREAM)
+    p.text(80, 474, 600, 24, [[(t("Visão executiva  ·  SLA por grupo  ·  Fluxo  ·  Ping-pong  ·  Conhecimento  ·  Sobre",
+                                  "Executive view  ·  SLA by group  ·  Flow  ·  Ping-pong  ·  Knowledge  ·  About"),
+                                9, SKY, "Segoe UI")]])
+    p.signature(80, 614, 36, 12, WHITE, 300)
+    p.add("textbox", PX, PY, PW, PH,
+          objects={"general": [{"properties": {"paragraphs": [{"textRuns": [{"value": ""}]}]}}]},
+          cobj=container(fill=WHITE, radius=18, header=False, pad=(0, 0, 0, 0)))
+    p.text(PX + 24, PY + 20, PW - 48, 28, [[(t("O período em números", "The period in numbers"), 13, NAVY,
+                                             "Segoe UI Semibold")]])
+    cw, ch = (PW - 48 - GAP) / 2, 132
+    for idx, it in enumerate([
+            dict(measure="Incidentes", label=INC, sub="Subtítulo Incidentes"),
+            dict(measure="SLA %", label=SLA_LBL, sub="Subtítulo SLA", subcolor="Cor Status SLA",
+                 valcolor="Cor Status SLA"),
+            dict(measure="MTTR Mediana (h)", label=MTTR_LBL, sub="Subtítulo MTTR", subcolor="Cor Texto MTTR",
+                 valcolor="Cor Texto MTTR"),
+            dict(measure="Reatribuição Média", label=REATR_LBL, sub="Subtítulo Reatribuição",
+                 subcolor="Cor Texto Reatribuição", valcolor="Cor Texto Reatribuição")]):
+        r_, c_ = divmod(idx, 2)
+        p.kpi(PX + 24 + c_ * (cw + GAP), PY + 64 + r_ * (ch + GAP), cw, ch, size=28, **it)
+    p.text(PX + 24, PY + 64 + 2 * (ch + GAP) + 8, PW - 48, 120, [
+        [(t("Leitura rápida", "Key takeaways"), 10, NAVY, "Segoe UI Semibold")],
+        [(t("• Reatribuição é o principal fator de quebra: 0 trocas = 78% de SLA; 4 ou mais = 19%.",
+            "• Reassignment is the main driver: 0 handoffs = 78% SLA; 4 or more = 19%."), 9, INK, "Segoe UI")],
+        [(t("• Incidentes críticos e altos quase nunca cumprem o SLA (1,9% e 0,5%).",
+            "• Critical and high incidents almost never meet the SLA (1.9% and 0.5%)."), 9, INK, "Segoe UI")],
+        [(t("• A espera ocupa 39% do tempo de atendimento.",
+            "• Waiting takes 39% of the handling time."), 9, INK, "Segoe UI")],
+        [(t("Metas de SLA, MTTR e reatribuição são premissas (página Sobre).",
+            "SLA, MTTR and reassignment targets are assumptions (About page)."), 8, TXT, "Segoe UI")]])
+    p.text(PX, PY + PH + 12, PW, 20, [[(t("Fonte", "Source") + ": UCI Machine Learning Repository, dataset 498 (CC BY 4.0)",
+                                        8, SKY, "Segoe UI")]])
+    pages.append(p)
+
+    # 1. Visão executiva ------------------------------------------------------------------------------
+    p = Page("visao_executiva", t("Visão executiva", "Executive view"))
+    p.frame(NAV_STD)
+    p.header(t("Visão executiva", "Executive view"), t(
+        "Incidentes ServiceNow (log real, anonimizado). Cores = status contra a meta: verde na meta, âmbar atenção, "
+        "vermelho crítico. Tendências nas 13 semanas completas (29/02 a 29/05/2016).",
+        "ServiceNow incidents (real, anonymized log). Colors = status vs. target: green on target, amber attention, "
+        "red critical. Trends over the 13 full weeks (Feb 29 to May 29, 2016)."))
+    p.kpi_row(TOP, KPI_H, [
+        dict(measure="Incidentes", label=INC, sub="Subtítulo Incidentes"),
+        dict(measure="SLA %", label=SLA_LBL, sub="Subtítulo SLA", subcolor="Cor Status SLA", valcolor="Cor Status SLA"),
+        dict(measure="MTTR Mediana (h)", label=MTTR_LBL, sub="Subtítulo MTTR", subcolor="Cor Texto MTTR",
              valcolor="Cor Texto MTTR"),
-        dict(measure="Reatribuição Média", label="Reatribuição média", sub="Subtítulo Reatribuição",
-             subcolor="Cor Texto Reatribuição", valcolor="Cor Texto Reatribuição")]):
-    r_, c_ = divmod(idx, 2)
-    p.kpi(PX + 24 + c_ * (cw + GAP), PY + 64 + r_ * (ch + GAP), cw, ch, size=28, **it)
-p.text(PX + 24, PY + 64 + 2 * (ch + GAP) + 8, PW - 48, 120, [
-    [("Leitura rápida", 10, NAVY, "Segoe UI Semibold")],
-    [("• Reatribuição é o principal fator de quebra: 0 trocas = 78% de SLA; 4 ou mais = 19%.", 9, INK, "Segoe UI")],
-    [("• Incidentes críticos e altos quase nunca cumprem o SLA (1,9% e 0,5%).", 9, INK, "Segoe UI")],
-    [("• A espera ocupa 39% do tempo de atendimento.", 9, INK, "Segoe UI")],
-    [("Metas de SLA, MTTR e reatribuição são premissas (página Sobre).", 8, TXT, "Segoe UI")]])
-p.text(PX, PY + PH + 12, PW, 20, [[("Fonte: UCI Machine Learning Repository, dataset 498 (CC BY 4.0)", 8, SKY,
-                                    "Segoe UI")]])
-pages.append(p)
+        dict(measure="Backlog Médio Diário", label=t("Backlog médio/dia", "Avg. daily backlog"), sub="Subtítulo Backlog"),
+        dict(measure="Taxa de Reabertura %", label=t("Taxa de reabertura", "Reopen rate"), sub="Subtítulo Reabertura",
+             subcolor="Cor Texto Reabertura", valcolor="Cor Texto Reabertura"),
+        dict(measure="Reatribuição Média", label=REATR_LBL, sub="Subtítulo Reatribuição",
+             subcolor="Cor Texto Reatribuição", valcolor="Cor Texto Reatribuição"),
+    ])
+    p.line(MX, R2, half, ROW_H, t("SLA % por semana de abertura vs. meta", "SLA % by opening week vs. target"), WEEK,
+           [("SLA %", "SLA %", S1, False), ("Meta SLA %", t("Meta", "Target"), META, True)], pct=True,
+           filters=MAIN_PERIOD, markers=True, labels=True,
+           tooltips=[("Incidentes", INC), ("Incidentes Fora do SLA", t("Fora do SLA", "SLA breached"))])
+    p.columns_avg(MX + half + GAP, R2, half, ROW_H,
+                  t("Incidentes abertos por semana (âmbar = acima da média)",
+                    "Incidents opened per week (amber = above average)"), WEEK,
+                  "Incidentes", INC, "Média Semanal de Incidentes", t("Média semanal", "Weekly average"),
+                  "Cor Coluna vs Média", filters=MAIN_PERIOD, tooltips=[("SLA %", "SLA %"), ("MTTR Mediana (h)", MTTR_LBL)])
+    p.line(MX, R3, half, ROW_H, t("Backlog no fim do dia", "End-of-day backlog"), DATE,
+           [("Backlog na Data", "Backlog", S1, False)], filters=MAIN_PERIOD, labels=True,
+           tooltips=[("Aging Médio do Backlog (dias)", t("Aging médio (dias)", "Avg. aging (days)"))])
+    q = (half - GAP) / 2
+    p.bar(MX + half + GAP, R3, q, ROW_H, t("SLA % por prioridade", "SLA % by priority"), PRIO, "SLA %", "SLA %",
+          colormeasure="Cor Barra SLA", tooltips=[("Incidentes", INC), ("MTTR Mediana (h)", MTTR_LBL)])
+    p.bar(MX + half + 2 * GAP + q, R3, q, ROW_H, t("SLA % por nº de reatribuições", "SLA % by no. of reassignments"),
+          FAIXA, "SLA %", "SLA %", colormeasure="Cor Barra SLA",
+          tooltips=[("Incidentes", INC), ("MTTR Mediana (h)", MTTR_LBL)])
+    pages.append(p)
 
-# 1. Visão executiva --------------------------------------------------------------------------------
-p = Page("visao_executiva", "Visão executiva")
-p.frame(NAV_STD)
-p.header("Visão executiva",
-         "Incidentes ServiceNow (log real, anonimizado). Cores = status contra a meta: verde na meta, âmbar atenção, "
-         "vermelho crítico. Tendências nas 13 semanas completas (29/02 a 29/05/2016).")
-p.kpi_row(TOP, KPI_H, [
-    dict(measure="Incidentes", label="Incidentes", sub="Subtítulo Incidentes"),
-    dict(measure="SLA %", label="SLA cumprido", sub="Subtítulo SLA", subcolor="Cor Status SLA",
-         valcolor="Cor Status SLA"),
-    dict(measure="MTTR Mediana (h)", label="MTTR mediano (h)", sub="Subtítulo MTTR", subcolor="Cor Texto MTTR",
-         valcolor="Cor Texto MTTR"),
-    dict(measure="Backlog Médio Diário", label="Backlog médio/dia", sub="Subtítulo Backlog"),
-    dict(measure="Taxa de Reabertura %", label="Taxa de reabertura", sub="Subtítulo Reabertura",
-         subcolor="Cor Texto Reabertura", valcolor="Cor Texto Reabertura"),
-    dict(measure="Reatribuição Média", label="Reatribuição média", sub="Subtítulo Reatribuição",
-         subcolor="Cor Texto Reatribuição", valcolor="Cor Texto Reatribuição"),
-])
-p.line(MX, R2, half, ROW_H, "SLA % por semana de abertura vs. meta", WEEK,
-       [("SLA %", "SLA %", S1, False), ("Meta SLA %", "Meta", META, True)], pct=True, filters=MAIN_PERIOD,
-       markers=True, labels=True, tooltips=[("Incidentes", "Incidentes"), ("Incidentes Fora do SLA", "Fora do SLA")])
-p.columns_avg(MX + half + GAP, R2, half, ROW_H, "Incidentes abertos por semana (âmbar = acima da média)", WEEK,
-      "Incidentes", "Incidentes", "Média Semanal de Incidentes", "Média semanal", "Cor Coluna vs Média",
-      filters=MAIN_PERIOD,
-      tooltips=[("SLA %", "SLA %"), ("MTTR Mediana (h)", "MTTR mediano (h)")])
-p.line(MX, R3, half, ROW_H, "Backlog no fim do dia", DATE, [("Backlog na Data", "Backlog", S1, False)],
-       filters=MAIN_PERIOD, labels=True, tooltips=[("Aging Médio do Backlog (dias)", "Aging médio (dias)")])
-q = (half - GAP) / 2
-p.bar(MX + half + GAP, R3, q, ROW_H, "SLA % por prioridade", PRIO, "SLA %", "SLA %", colormeasure="Cor Barra SLA",
-      tooltips=[("Incidentes", "Incidentes"), ("MTTR Mediana (h)", "MTTR mediano (h)")])
-p.bar(MX + half + 2 * GAP + q, R3, q, ROW_H, "SLA % por nº de reatribuições", FAIXA, "SLA %", "SLA %",
-      colormeasure="Cor Barra SLA", tooltips=[("Incidentes", "Incidentes"), ("MTTR Mediana (h)", "MTTR mediano (h)")])
-pages.append(p)
+    # 2. SLA por grupo ---------------------------------------------------------------------------------
+    p = Page("sla_por_grupo", t("SLA por grupo", "SLA by group"))
+    p.frame([MONTH, ("dim_channel", "canal", t("Canal", "Channel"))])
+    p.header(t("SLA por grupo e prioridade", "SLA by group and priority"), t(
+        "Fundo da célula = status do SLA (verde ≥ 80%, âmbar até 15 p.p. abaixo, vermelho mais que isso). "
+        "Expanda (+) um grupo para ver os analistas. À direita, onde atacar primeiro.",
+        "Cell background = SLA status (green ≥ 80%, amber up to 15 p.p. below, red beyond that). "
+        "Expand (+) a group to see its analysts. On the right, where to act first."))
+    mw = 600
+    mobj = p.grid_objects()
+    mobj["values"].append({"properties": {"backColor": mcolor("Cor Fundo SLA")},
+                           "selector": {"data": [{"dataViewWildcard": {"matchingOption": 0}}],
+                                        "metadata": "_Medidas.SLA %"}})
+    mobj["rowHeaders"] = [{"properties": {"fontColor": color(INK), "fontFamily": s("Segoe UI"), "fontSize": n(9)}}]
+    mobj["subTotals"] = [{"properties": {"rowSubtotals": b(True), "columnSubtotals": b(True)}}]
+    p.add("pivotTable", MX, TOP, mw, H - 16 - TOP,
+          query={"Rows": {"projections": [proj(GROUP, t("Grupo", "Group"), True), proj(ANALYST, t("Analista", "Analyst"))]},
+                 "Columns": {"projections": [proj(PRIO, t("Prioridade", "Priority"), True)]},
+                 "Values": {"projections": [proj(MF("Incidentes"), "Inc."), proj(MF("SLA %"), "SLA %")]}},
+          sort=[{"field": MF("Incidentes"), "direction": "Descending"}],
+          objects=mobj, cobj=container(t("Matriz grupo × prioridade (ordenada por volume)",
+                                         "Group × priority matrix (sorted by volume)")))
+    p.table(MX + mw + GAP, TOP, MW - mw - GAP, H - 16 - TOP,
+            t("Onde o SLA quebra em volume (prioridade de ação)", "Where the SLA breaks by volume (action priority)"),
+            [proj(GROUP, t("Grupo", "Group")), proj(MF("Incidentes Fora do SLA"), t("Fora do SLA", "SLA breached")),
+             proj(MF("SLA %"), "SLA %"), proj(MF("MTTR Mediana (h)"), t("MTTR med. (h)", "Med. MTTR (h)")),
+             proj(MF("Reatribuição Média"), t("Reatrib. média", "Avg. reassign."))],
+            sort=[{"field": MF("Incidentes Fora do SLA"), "direction": "Descending"}],
+            bars=[data_bar(MF("Incidentes Fora do SLA"))],
+            cond=[cf_back(MF("SLA %"), "Cor Fundo SLA"), cf_back(MF("MTTR Mediana (h)"), "Cor Fundo MTTR"),
+                  cf_font(MF("Reatribuição Média"), "Cor Texto Reatribuição")])
+    pages.append(p)
 
-# 2. SLA por grupo ------------------------------------------------------------------------------------
-p = Page("sla_por_grupo", "SLA por grupo")
-p.frame([("dim_date", "month_year_label", "Mês de abertura"), ("dim_channel", "canal", "Canal")])
-p.header("SLA por grupo e prioridade",
-         "Fundo da célula = status do SLA (verde ≥ 80%, âmbar até 15 p.p. abaixo, vermelho mais que isso). "
-         "Expanda (+) um grupo para ver os analistas. À direita, onde atacar primeiro.")
-mw = 600
-mobj = p.grid_objects()
-mobj["values"].append({"properties": {"backColor": mcolor("Cor Fundo SLA")},
-                       "selector": {"data": [{"dataViewWildcard": {"matchingOption": 0}}], "metadata": "_Medidas.SLA %"}})
-mobj["rowHeaders"] = [{"properties": {"fontColor": color(INK), "fontFamily": s("Segoe UI"), "fontSize": n(9)}}]
-mobj["subTotals"] = [{"properties": {"rowSubtotals": b(True), "columnSubtotals": b(True)}}]
-p.add("pivotTable", MX, TOP, mw, H - 16 - TOP,
-      query={"Rows": {"projections": [proj(GROUP, "Grupo", True), proj(ANALYST, "Analista")]},
-             "Columns": {"projections": [proj(PRIO, "Prioridade", True)]},
-             "Values": {"projections": [proj(MF("Incidentes"), "Inc."), proj(MF("SLA %"), "SLA %")]}},
-      sort=[{"field": MF("Incidentes"), "direction": "Descending"}],
-      objects=mobj, cobj=container("Matriz grupo × prioridade (ordenada por volume)"))
-p.table(MX + mw + GAP, TOP, MW - mw - GAP, H - 16 - TOP, "Onde o SLA quebra em volume (prioridade de ação)",
-        [proj(GROUP, "Grupo"), proj(MF("Incidentes Fora do SLA"), "Fora do SLA"), proj(MF("SLA %"), "SLA %"),
-         proj(MF("MTTR Mediana (h)"), "MTTR med. (h)"), proj(MF("Reatribuição Média"), "Reatrib. média")],
-        sort=[{"field": MF("Incidentes Fora do SLA"), "direction": "Descending"}],
-        bars=[data_bar(MF("Incidentes Fora do SLA"))],
-        cond=[cf_back(MF("SLA %"), "Cor Fundo SLA"), cf_back(MF("MTTR Mediana (h)"), "Cor Fundo MTTR"),
-              cf_font(MF("Reatribuição Média"), "Cor Texto Reatribuição")])
-pages.append(p)
+    # 3. Fluxo do incidente ----------------------------------------------------------------------------
+    p = Page("fluxo_incidente", t("Fluxo do incidente", "Incident flow"))
+    p.frame(NAV_STD)
+    p.header(t("Fluxo do incidente: onde o chamado espera", "Incident flow: where tickets wait"), t(
+        "Âmbar = estados de espera (Aguardando…). 'Resolvido' e 'Fechado' ficam de fora: são a espera pelo "
+        "fechamento automático (~5 dias), não atendimento.",
+        "Amber = waiting states (Awaiting…). 'Resolved' and 'Closed' are excluded: they are the wait for automatic "
+        "closure (~5 days), not handling."))
+    p.kpi_row(TOP, KPI_H, [
+        dict(measure="% Passou por Espera", label=t("Incidentes que passaram por espera", "Incidents that waited")),
+        dict(measure="% do Tempo em Espera", label=t("Tempo de atendimento em espera", "Handling time spent waiting")),
+        dict(measure="Horas Medianas por Passagem", label=t("Mediana por passagem de estado (h)",
+                                                           "Median per state visit (h)")),
+    ])
+    p.bar(MX, R2, half, H - 16 - R2, t("Horas médias por incidente em cada estado (antes da resolução)",
+                                       "Average hours per incident in each state (before resolution)"),
+          C("dim_state", "estado"), "Horas Médias por Incidente no Estado", t("Horas médias", "Average hours"),
+          colormeasure="Cor Barra Estado", filters=[cat_filter("dim_state", "fase", ["'Aberto'", "'Em espera'"])],
+          tooltips=[("Incidentes no Estado", t("Incidentes no estado", "Incidents in state")),
+                    ("Horas Medianas por Passagem", t("Mediana por passagem (h)", "Median per visit (h)"))])
+    p.bar(MX + half + GAP, R2, half, ROW_H, t("SLA % com e sem espera", "SLA % with and without waiting"), ESPERA,
+          "SLA %", "SLA %", colormeasure="Cor Barra SLA", tooltips=[("Incidentes", INC)])
+    p.bar(MX + half + GAP, R3, half, ROW_H, t("MTTR mediano (h) com e sem espera (meta ≤ 24 h)",
+                                              "Median MTTR (h) with and without waiting (target ≤ 24 h)"), ESPERA,
+          "MTTR Mediana (h)", MTTR_LBL, colormeasure="Cor Barra MTTR", tooltips=[("Incidentes", INC)])
+    pages.append(p)
 
-# 3. Fluxo do incidente ---------------------------------------------------------------------------------
-p = Page("fluxo_incidente", "Fluxo do incidente")
-p.frame(NAV_STD)
-p.header("Fluxo do incidente: onde o chamado espera",
-         "Âmbar = estados de espera (Aguardando…). 'Resolvido' e 'Fechado' ficam de fora: são a espera pelo "
-         "fechamento automático (~5 dias), não atendimento.")
-p.kpi_row(TOP, KPI_H, [
-    dict(measure="% Passou por Espera", label="Incidentes que passaram por espera"),
-    dict(measure="% do Tempo em Espera", label="Tempo de atendimento em espera"),
-    dict(measure="Horas Medianas por Passagem", label="Mediana por passagem de estado (h)"),
-])
-p.bar(MX, R2, half, H - 16 - R2, "Horas médias por incidente em cada estado (antes da resolução)",
-      CF("dim_state", "estado"), "Horas Médias por Incidente no Estado", "Horas médias", colormeasure="Cor Barra Estado",
-      filters=[cat_filter("dim_state", "fase", ["'Aberto'", "'Em espera'"])],
-      tooltips=[("Incidentes no Estado", "Incidentes no estado"), ("Horas Medianas por Passagem", "Mediana por passagem (h)")])
-p.bar(MX + half + GAP, R2, half, ROW_H, "SLA % com e sem espera", ESPERA, "SLA %", "SLA %",
-      colormeasure="Cor Barra SLA", tooltips=[("Incidentes", "Incidentes")])
-p.bar(MX + half + GAP, R3, half, ROW_H, "MTTR mediano (h) com e sem espera (meta ≤ 24 h)", ESPERA,
-      "MTTR Mediana (h)", "MTTR mediano (h)", colormeasure="Cor Barra MTTR", tooltips=[("Incidentes", "Incidentes")])
-pages.append(p)
+    # 4. Ping-pong ------------------------------------------------------------------------------------------
+    p = Page("ping_pong", "Ping-pong")
+    p.frame(NAV_STD)
+    p.header(t("Ping-pong entre grupos: reatribuição e seu custo", "Ping-pong between groups: reassignment and its cost"), t(
+        "Troca = grupo diferente entre atualizações consecutivas. Fundo = status de SLA e MTTR do par. "
+        "Botão direito num incidente → Detalhar abre a linha do tempo.",
+        "Handoff = different group between consecutive updates. Background = SLA and MTTR status of the pair. "
+        "Right-click an incident → Drill through opens its timeline."))
+    p.kpi_row(TOP, KPI_H, [
+        dict(measure="Trocas de Grupo", label=t("Trocas de grupo", "Group handoffs")),
+        dict(measure="% com Reatribuição", label=t("Incidentes com reatribuição", "Incidents reassigned")),
+        dict(measure="Reatribuição Média", label=t("Reatribuições por incidente", "Reassignments per incident"),
+             sub="Subtítulo Reatribuição", subcolor="Cor Texto Reatribuição", valcolor="Cor Texto Reatribuição"),
+    ])
+    INC_N = CF("fact_incident", "incident_number")
+    REATR = CF("fact_incident", "reassignment_count")
+    STATUS = C("fact_incident", "status_sla")
+    p.table(MX, R2, half, ROW_H, t("Pares de grupos com mais trocas", "Group pairs with the most handoffs"),
+            [proj(C("dim_group_origem", "grupo_origem"), t("Origem", "From")),
+             proj(C("dim_group_destino", "grupo_destino"), t("Destino", "To")),
+             proj(MF("Trocas de Grupo"), t("Trocas", "Handoffs")), proj(MF("SLA % dos Incidentes com Troca"), "SLA %"),
+             proj(MF("MTTR Mediana dos Incidentes com Troca (h)"), t("MTTR med. (h)", "Med. MTTR (h)"))],
+            sort=[{"field": MF("Trocas de Grupo"), "direction": "Descending"}],
+            bars=[data_bar(MF("Trocas de Grupo"))],
+            cond=[cf_back(MF("SLA % dos Incidentes com Troca"), "Cor Fundo SLA Troca"),
+                  cf_back(MF("MTTR Mediana dos Incidentes com Troca (h)"), "Cor Fundo MTTR Troca")])
+    p.table(MX, R3, half, ROW_H, t("Incidentes com mais reatribuições", "Incidents with the most reassignments"),
+            [proj(INC_N, t("Incidente", "Incident")), proj(PRIO, t("Prioridade", "Priority")),
+             proj(GROUP, t("Grupo final", "Final group")), proj(REATR, t("Reatrib.", "Reassign.")),
+             proj(CF("fact_incident", "resolution_hours"), t("Horas até resolver", "Hours to resolve")),
+             proj(STATUS, "SLA")],
+            sort=[{"field": REATR, "direction": "Descending"}],
+            bars=[data_bar(REATR)], cond=[cf_font(STATUS, "Cor Texto SLA Incidente")])
+    p.bar(MX + half + GAP, R2, half, ROW_H, t("SLA % por nº de reatribuições", "SLA % by no. of reassignments"), FAIXA,
+          "SLA %", "SLA %", colormeasure="Cor Barra SLA", tooltips=[("Incidentes", INC)])
+    p.bar(MX + half + GAP, R3, half, ROW_H, t("MTTR mediano (h) por nº de reatribuições (meta ≤ 24 h)",
+                                              "Median MTTR (h) by no. of reassignments (target ≤ 24 h)"), FAIXA,
+          "MTTR Mediana (h)", MTTR_LBL, colormeasure="Cor Barra MTTR", tooltips=[("Incidentes", INC)])
+    pages.append(p)
 
-# 4. Ping-pong ----------------------------------------------------------------------------------------------
-p = Page("ping_pong", "Ping-pong")
-p.frame(NAV_STD)
-p.header("Ping-pong entre grupos: reatribuição e seu custo",
-         "Troca = grupo diferente entre atualizações consecutivas. Fundo = status de SLA e MTTR do par. "
-         "Botão direito num incidente → Detalhar abre a linha do tempo.")
-p.kpi_row(TOP, KPI_H, [
-    dict(measure="Trocas de Grupo", label="Trocas de grupo"),
-    dict(measure="% com Reatribuição", label="Incidentes com reatribuição"),
-    dict(measure="Reatribuição Média", label="Reatribuições por incidente", sub="Subtítulo Reatribuição",
-         subcolor="Cor Texto Reatribuição", valcolor="Cor Texto Reatribuição"),
-])
-INC_N = CF("fact_incident", "incident_number")
-REATR = CF("fact_incident", "reassignment_count")
-STATUS = CF("fact_incident", "status_sla")
-p.table(MX, R2, half, ROW_H, "Pares de grupos com mais trocas",
-        [proj(CF("dim_group_origem", "grupo_origem"), "Origem"), proj(CF("dim_group_destino", "grupo_destino"), "Destino"),
-         proj(MF("Trocas de Grupo"), "Trocas"), proj(MF("SLA % dos Incidentes com Troca"), "SLA %"),
-         proj(MF("MTTR Mediana dos Incidentes com Troca (h)"), "MTTR med. (h)")],
-        sort=[{"field": MF("Trocas de Grupo"), "direction": "Descending"}],
-        bars=[data_bar(MF("Trocas de Grupo"))],
-        cond=[cf_back(MF("SLA % dos Incidentes com Troca"), "Cor Fundo SLA Troca"),
-              cf_back(MF("MTTR Mediana dos Incidentes com Troca (h)"), "Cor Fundo MTTR Troca")])
-p.table(MX, R3, half, ROW_H, "Incidentes com mais reatribuições",
-        [proj(INC_N, "Incidente"), proj(PRIO, "Prioridade"), proj(GROUP, "Grupo final"), proj(REATR, "Reatrib."),
-         proj(CF("fact_incident", "resolution_hours"), "Horas até resolver"), proj(STATUS, "SLA")],
-        sort=[{"field": REATR, "direction": "Descending"}],
-        bars=[data_bar(REATR)], cond=[cf_font(STATUS, "Cor Texto SLA Incidente")])
-p.bar(MX + half + GAP, R2, half, ROW_H, "SLA % por nº de reatribuições", FAIXA, "SLA %", "SLA %",
-      colormeasure="Cor Barra SLA", tooltips=[("Incidentes", "Incidentes")])
-p.bar(MX + half + GAP, R3, half, ROW_H, "MTTR mediano (h) por nº de reatribuições (meta ≤ 24 h)", FAIXA,
-      "MTTR Mediana (h)", "MTTR mediano (h)", colormeasure="Cor Barra MTTR", tooltips=[("Incidentes", "Incidentes")])
-pages.append(p)
+    # 5. Base de conhecimento ---------------------------------------------------------------------------------
+    p = Page("base_conhecimento", t("Base de conhecimento", "Knowledge base"))
+    p.frame(NAV_STD)
+    p.header(t("Base de conhecimento: uso e efeito", "Knowledge base: usage and effect"), t(
+        "Correlação não é causa: o artigo tende a ser usado nos casos mais difíceis. Compare dentro da mesma "
+        "categoria (fundo = status do SLA) antes de concluir.",
+        "Correlation is not causation: articles tend to be used on the hardest cases. Compare within the same "
+        "category (background = SLA status) before concluding."))
+    p.kpi_row(TOP, KPI_H, [
+        dict(measure="% com Base de Conhecimento", label=t("Incidentes com artigo", "Incidents with article")),
+        dict(measure="SLA % com Artigo", label=t("SLA com artigo", "SLA with article")),
+        dict(measure="SLA % sem Artigo", label=t("SLA sem artigo", "SLA without article")),
+        dict(measure="MTTR Mediana com Artigo (h)", label=t("MTTR med. c/ artigo (h)", "Med. MTTR w/ article (h)")),
+        dict(measure="MTTR Mediana sem Artigo (h)", label=t("MTTR med. s/ artigo (h)", "Med. MTTR w/o article (h)")),
+    ])
+    third = (MW - GAP) / 3
+    p.bar(MX, R2, third, ROW_H, t("SLA % com e sem artigo", "SLA % with and without article"), ARTIGO, "SLA %", "SLA %",
+          colormeasure="Cor Barra SLA", tooltips=[("Incidentes", INC)])
+    p.bar(MX, R3, third, ROW_H, t("MTTR mediano (h) com e sem artigo", "Median MTTR (h) with and without article"),
+          ARTIGO, "MTTR Mediana (h)", MTTR_LBL, colormeasure="Cor Barra MTTR", tooltips=[("Incidentes", INC)])
+    p.table(MX + third + GAP, R2, MW - third - GAP, H - 16 - R2,
+            t("Por categoria: onde o artigo está e o que muda (ordenado por volume)",
+              "By category: where articles are used and what changes (sorted by volume)"),
+            [proj(C("dim_category", "category"), t("Categoria", "Category")), proj(MF("Incidentes"), INC),
+             proj(MF("% com Base de Conhecimento"), t("% com artigo", "% with article")),
+             proj(MF("SLA % com Artigo"), t("SLA com artigo", "SLA w/ article")),
+             proj(MF("SLA % sem Artigo"), t("SLA sem artigo", "SLA w/o article")),
+             proj(MF("MTTR Mediana com Artigo (h)"), t("MTTR med. com (h)", "Med. MTTR w/ (h)")),
+             proj(MF("MTTR Mediana sem Artigo (h)"), t("MTTR med. sem (h)", "Med. MTTR w/o (h)"))],
+            sort=[{"field": MF("Incidentes"), "direction": "Descending"}],
+            bars=[data_bar(MF("Incidentes"))],
+            cond=[cf_back(MF("SLA % com Artigo"), "Cor Fundo SLA com Artigo"),
+                  cf_back(MF("SLA % sem Artigo"), "Cor Fundo SLA sem Artigo")])
+    pages.append(p)
 
-# 5. Base de conhecimento --------------------------------------------------------------------------------------
-p = Page("base_conhecimento", "Base de conhecimento")
-p.frame(NAV_STD)
-p.header("Base de conhecimento: uso e efeito",
-         "Correlação não é causa: o artigo tende a ser usado nos casos mais difíceis. Compare dentro da mesma "
-         "categoria (fundo = status do SLA) antes de concluir.")
-p.kpi_row(TOP, KPI_H, [
-    dict(measure="% com Base de Conhecimento", label="Incidentes com artigo"),
-    dict(measure="SLA % com Artigo", label="SLA com artigo"),
-    dict(measure="SLA % sem Artigo", label="SLA sem artigo"),
-    dict(measure="MTTR Mediana com Artigo (h)", label="MTTR med. c/ artigo (h)"),
-    dict(measure="MTTR Mediana sem Artigo (h)", label="MTTR med. s/ artigo (h)"),
-])
-third = (MW - GAP) / 3
-p.bar(MX, R2, third, ROW_H, "SLA % com e sem artigo", ARTIGO, "SLA %", "SLA %", colormeasure="Cor Barra SLA",
-      tooltips=[("Incidentes", "Incidentes")])
-p.bar(MX, R3, third, ROW_H, "MTTR mediano (h) com e sem artigo", ARTIGO, "MTTR Mediana (h)", "MTTR mediano (h)",
-      colormeasure="Cor Barra MTTR", tooltips=[("Incidentes", "Incidentes")])
-p.table(MX + third + GAP, R2, MW - third - GAP, H - 16 - R2,
-        "Por categoria: onde o artigo está e o que muda (ordenado por volume)",
-        [proj(CF("dim_category", "category"), "Categoria"), proj(MF("Incidentes"), "Incidentes"),
-         proj(MF("% com Base de Conhecimento"), "% com artigo"), proj(MF("SLA % com Artigo"), "SLA com artigo"),
-         proj(MF("SLA % sem Artigo"), "SLA sem artigo"), proj(MF("MTTR Mediana com Artigo (h)"), "MTTR med. com (h)"),
-         proj(MF("MTTR Mediana sem Artigo (h)"), "MTTR med. sem (h)")],
-        sort=[{"field": MF("Incidentes"), "direction": "Descending"}],
-        bars=[data_bar(MF("Incidentes"))],
-        cond=[cf_back(MF("SLA % com Artigo"), "Cor Fundo SLA com Artigo"),
-              cf_back(MF("SLA % sem Artigo"), "Cor Fundo SLA sem Artigo")])
-pages.append(p)
+    # 6. Detalhe do incidente (drill-through, oculta na navegação) --------------------------------------------
+    dt_filter = cat_filter("fact_incident", "incident_number", ["'INC0019396'"], how="Drillthrough")
+    p = Page("detalhe_incidente", t("Detalhe do incidente", "Incident detail"), extra={
+        "pageBinding": {"name": uid("binding", "detalhe", LANG), "type": "Drillthrough", "referenceScope": "Default"},
+        "filterConfig": {"filters": [dt_filter]},
+        "visibility": "HiddenInViewMode",
+    })
+    p.frame(back=True)
+    p.card(MX, 16, 560, 44, "Título do Incidente", None, size=20, col=NAVY, bg=False, font="Segoe UI", fill=WHITE)
+    p.text(MX, 56, MW, 28, [[(t(
+        "Drill-through: na página Ping-pong, botão direito num incidente → Detalhar → Detalhe do incidente. "
+        "Fundo âmbar = 24 h ou mais sem atualização; vermelho = 72 h ou mais.",
+        "Drill-through: on the Ping-pong page, right-click an incident → Drill through → Incident detail. "
+        "Amber background = 24 h or more without an update; red = 72 h or more."), 9, TXT, "Segoe UI")]])
+    p.kpi_row(TOP, KPI_H, [
+        dict(measure="Prioridade do Incidente", label=t("Prioridade", "Priority")),
+        dict(measure="Grupo Final do Incidente", label=t("Grupo final", "Final group")),
+        dict(measure="Status SLA do Incidente", label=t("Resultado do SLA", "SLA result"),
+             valcolor="Cor Texto SLA Incidente"),
+        dict(measure="MTTR (h)", label=t("Horas até resolver", "Hours to resolve"), valcolor="Cor Texto MTTR"),
+        dict(measure="Reatribuições", label=t("Reatribuições", "Reassignments"), valcolor="Cor Texto Reatribuição"),
+        dict(measure="Trocas de Grupo", label=t("Trocas de grupo", "Group handoffs")),
+    ], size=15)
+    E = "fact_incident_event"
+    DUR = CF(E, "duration_hours")
+    p.table(MX, R2, MW, H - 16 - R2, t("Linha do tempo de eventos", "Event timeline"),
+            [proj(CF(E, "event_seq"), "#"), proj(CF(E, "updated_at"), t("Atualizado em", "Updated at")),
+             proj(C("dim_state", "estado"), t("Estado", "State")), proj(C("dim_state", "fase"), t("Fase", "Phase")),
+             proj(C(E, "event_group_name"), t("Grupo", "Group")), proj(C(E, "event_analyst_name"), t("Analista", "Analyst")),
+             proj(DUR, t("Horas até o próximo evento", "Hours to next event"))],
+            sort=[{"field": CF(E, "event_seq"), "direction": "Ascending"}],
+            cond=[cf_back(DUR, "Cor Fundo Duração Evento")])
+    pages.append(p)
 
-# 6. Detalhe do incidente (drill-through, oculta na navegação) ----------------------------------------------------
-dt_filter = cat_filter("fact_incident", "incident_number", ["'INC0019396'"], how="Drillthrough")
-p = Page("detalhe_incidente", "Detalhe do incidente", extra={
-    "pageBinding": {"name": uid("binding", "detalhe"), "type": "Drillthrough", "referenceScope": "Default"},
-    "filterConfig": {"filters": [dt_filter]},
-    "visibility": "HiddenInViewMode",
-})
-p.frame(back=True)
-p.card(MX, 16, 560, 44, "Título do Incidente", None, size=20, col=NAVY, bg=False, font="Segoe UI", fill=WHITE)
-p.text(MX, 56, MW, 28, [[("Drill-through: na página Ping-pong, botão direito num incidente → Detalhar → Detalhe do "
-                           "incidente. Fundo âmbar = 24 h ou mais sem atualização; vermelho = 72 h ou mais.",
-                           9, TXT, "Segoe UI")]])
-p.kpi_row(TOP, KPI_H, [
-    dict(measure="Prioridade do Incidente", label="Prioridade"),
-    dict(measure="Grupo Final do Incidente", label="Grupo final"),
-    dict(measure="Status SLA do Incidente", label="Resultado do SLA", valcolor="Cor Texto SLA Incidente"),
-    dict(measure="MTTR (h)", label="Horas até resolver", valcolor="Cor Texto MTTR"),
-    dict(measure="Reatribuições", label="Reatribuições", valcolor="Cor Texto Reatribuição"),
-    dict(measure="Trocas de Grupo", label="Trocas de grupo"),
-], size=15)
-E = "fact_incident_event"
-DUR = CF(E, "duration_hours")
-p.table(MX, R2, MW, H - 16 - R2, "Linha do tempo de eventos",
-        [proj(CF(E, "event_seq"), "#"), proj(CF(E, "updated_at"), "Atualizado em"), proj(CF("dim_state", "estado"), "Estado"),
-         proj(CF("dim_state", "fase"), "Fase"), proj(CF(E, "event_group_name"), "Grupo"),
-         proj(CF(E, "event_analyst_name"), "Analista"), proj(DUR, "Horas até o próximo evento")],
-        sort=[{"field": CF(E, "event_seq"), "direction": "Ascending"}],
-        cond=[cf_back(DUR, "Cor Fundo Duração Evento")])
-pages.append(p)
+    # 7. Sobre ---------------------------------------------------------------------------------------------------
+    p = Page("sobre", t("Sobre", "About"))
+    p.frame()
+    p.header(t("Sobre este relatório", "About this report"),
+             t("Fonte, método, metas, atualização e limitações", "Source, method, targets, refresh and limitations"),
+             tiles=False)
+    col_w = (MW - 24) / 2
+    H1, BODY = ("Segoe UI Semibold", 12, NAVY), ("Segoe UI", 10, INK)
 
-# 7. Sobre ---------------------------------------------------------------------------------------------------------
-p = Page("sobre", "Sobre")
-p.frame()
-p.header("Sobre este relatório", "Fonte, método, metas, atualização e limitações", tiles=False)
-col_w = (MW - 24) / 2
-H1, BODY = ("Segoe UI Semibold", 12, NAVY), ("Segoe UI", 10, INK)
+    def para(txt, style=BODY, url=None):
+        return [(txt, style[1], style[2], style[0], url)]
 
+    def column(x, prgs):
+        p.add("textbox", x, TOP, col_w, H - 16 - TOP, cobj=container(pad=(16, 16, 18, 18), header=False), objects={
+            "general": [{"properties": {"paragraphs": [{"textRuns": [{"value": r[0], "textStyle": {
+                "fontSize": f"{r[1]}pt", "color": r[2], "fontFamily": r[3]}, **({"url": r[4]} if r[4] else {})}
+                for r in prg]} for prg in prgs]}}]})
 
-def para(t, style=BODY, url=None):
-    return [(t, style[1], style[2], style[0], url)]
-
-
-p.add("textbox", MX, TOP, col_w, H - 16 - TOP, cobj=container(pad=(16, 16, 18, 18), header=False), objects={
-    "general": [{"properties": {"paragraphs": [{"textRuns": [{"value": r[0], "textStyle": {
-        "fontSize": f"{r[1]}pt", "color": r[2], "fontFamily": r[3]}, **({"url": r[4]} if r[4] else {})}
-        for r in prg]} for prg in [
-        para("Pergunta de negócio", H1),
-        para("Onde o SLA do Service Desk quebra, e por quê? Público: gestores das áreas de atendimento."),
+    column(MX, [
+        para(t("Pergunta de negócio", "Business question"), H1),
+        para(t("Onde o SLA do Service Desk quebra, e por quê? Público: gestores das áreas de atendimento.",
+               "Where does the Service Desk SLA break, and why? Audience: service area managers.")),
         para(""),
-        para("Fonte", H1),
-        para("Incident management process enriched event log, UCI Machine Learning Repository, dataset 498 "
-             "(Amaral, Fantinato e Peres, 2018; DOI 10.24432/C57S4H; licença CC BY 4.0). Log de auditoria real, "
-             "anonimizado, de uma instância ServiceNow: 141.712 atualizações de 24.918 incidentes."),
+        para(t("Fonte", "Source"), H1),
+        para(t("Incident management process enriched event log, UCI Machine Learning Repository, dataset 498 "
+               "(Amaral, Fantinato e Peres, 2018; DOI 10.24432/C57S4H; licença CC BY 4.0). Log de auditoria real, "
+               "anonimizado, de uma instância ServiceNow: 141.712 atualizações de 24.918 incidentes.",
+               "Incident management process enriched event log, UCI Machine Learning Repository, dataset 498 "
+               "(Amaral, Fantinato and Peres, 2018; DOI 10.24432/C57S4H; CC BY 4.0 license). Real, anonymized audit "
+               "log from a ServiceNow instance: 141,712 updates of 24,918 incidents.")),
         para("https://archive.ics.uci.edu/dataset/498", BODY, "https://archive.ics.uci.edu/dataset/498"),
         para(""),
-        para("Método", H1),
-        para("ETL em Python + DuckDB (SQL versionado) gera um modelo estrela em Parquet. 53 regras de qualidade "
-             "bloqueiam o pipeline se algo falhar. Layout e formatação deste relatório também são gerados por código."),
+        para(t("Método", "Method"), H1),
+        para(t("ETL em Python + DuckDB (SQL versionado) gera um modelo estrela em Parquet. 53 regras de qualidade "
+               "bloqueiam o pipeline se algo falhar. Layout e formatação deste relatório também são gerados por código.",
+               "Python + DuckDB ETL (versioned SQL) builds a star schema in Parquet. 53 data quality rules stop the "
+               "pipeline if anything fails. This report's layout and formatting are also generated by code.")),
         para(""),
-        para("Atualização", H1),
-        para("Dataset estático (histórico). Para atualizar: python etl/01_servicenow.py e Atualizar no Power BI."),
+        para(t("Atualização", "Refresh"), H1),
+        para(t("Dataset estático (histórico). Para atualizar: python etl/01_servicenow.py e Atualizar no Power BI.",
+               "Static (historical) dataset. To refresh: python etl/01_servicenow.py, then Refresh in Power BI.")),
         para(""),
-        para("Código, documentação e testes", H1),
+        para(t("Idioma", "Language"), H1),
+        para(t("O switch de bandeiras (EUA ⇄ Brasil) alterna entre inglês (padrão) e português na mesma página.",
+               "The flag switch (US ⇄ Brazil) toggles between English (default) and Portuguese on the same page.")),
+        para(""),
+        para(t("Código, documentação e testes", "Code, documentation and tests"), H1),
         para("github.com/ferreiraiwill/portfolio-bi-01-service-desk", BODY, GITHUB),
-    ]]}}]})
-p.add("textbox", MX + col_w + 24, TOP, col_w, H - 16 - TOP, cobj=container(pad=(16, 16, 18, 18), header=False), objects={
-    "general": [{"properties": {"paragraphs": [{"textRuns": [{"value": r[0], "textStyle": {
-        "fontSize": f"{r[1]}pt", "color": r[2], "fontFamily": r[3]}, **({"url": r[4]} if r[4] else {})}
-        for r in prg]} for prg in [
-        para("Como ler as cores", H1),
-        para("Azul-marinho = valor medido. Cinza tracejado = meta. Verde = na meta; âmbar = atenção; "
-             "vermelho = crítico. O status vem sempre com número, ícone (✔ ▲ ✖) ou rótulo, nunca só pela cor."),
+    ])
+    column(MX + col_w + 24, [
+        para(t("Como ler as cores", "How to read the colors"), H1),
+        para(t("Azul-marinho = valor medido. Cinza tracejado = meta. Verde = na meta; âmbar = atenção; "
+               "vermelho = crítico. O status vem sempre com número, ícone (✔ ▲ ✖) ou rótulo, nunca só pela cor.",
+               "Navy = measured value. Dashed gray = target. Green = on target; amber = attention; red = critical. "
+               "Status always comes with a number, icon (✔ ▲ ✖) or label, never by color alone.")),
         para(""),
-        para("Metas de referência (premissas ajustáveis)", H1),
-        para("O dataset não traz as metas contratuais. Valores adotados (pasta 9. Metas no modelo):"),
-        para("• SLA ≥ 80%. Atenção até 15 p.p. abaixo; crítico abaixo disso."),
-        para("• MTTR mediano ≤ 24 h. Atenção até 48 h; crítico acima."),
-        para("• Reabertura ≤ 2%. Atenção até 3%; crítico acima."),
-        para("• Reatribuição média ≤ 0,8. Atenção até 1,0; crítico acima."),
-        para("• Linha do tempo: 24 h ou mais sem atualização = atenção; 72 h ou mais = crítico."),
+        para(t("Metas de referência (premissas ajustáveis)", "Reference targets (adjustable assumptions)"), H1),
+        para(t("O dataset não traz as metas contratuais. Valores adotados (pasta 9. Metas no modelo):",
+               "The dataset has no contractual targets. Adopted values (folder 9. Metas in the model):")),
+        para(t("• SLA ≥ 80%. Atenção até 15 p.p. abaixo; crítico abaixo disso.",
+               "• SLA ≥ 80%. Attention up to 15 p.p. below; critical beyond that.")),
+        para(t("• MTTR mediano ≤ 24 h. Atenção até 48 h; crítico acima.",
+               "• Median MTTR ≤ 24 h. Attention up to 48 h; critical above.")),
+        para(t("• Reabertura ≤ 2%. Atenção até 3%; crítico acima.",
+               "• Reopen rate ≤ 2%. Attention up to 3%; critical above.")),
+        para(t("• Reatribuição média ≤ 0,8. Atenção até 1,0; crítico acima.",
+               "• Avg. reassignments ≤ 0.8. Attention up to 1.0; critical above.")),
+        para(t("• Linha do tempo: 24 h ou mais sem atualização = atenção; 72 h ou mais = crítico.",
+               "• Timeline: 24 h or more without an update = attention; 72 h or more = critical.")),
         para(""),
-        para("Limitações do dado", H1),
-        para("• 98% dos incidentes foram abertos entre 29/02 e 31/05/2016; as tendências usam as 13 semanas completas."),
-        para("• Todos os incidentes estão fechados: o backlog é histórico (aberto no fim de cada dia)."),
-        para("• 1.556 incidentes fechados não têm data de resolução: ficam fora do MTTR."),
-        para("• O dataset traz só o resultado do SLA (made_sla), sem a meta em horas nem as pausas do relógio."),
-        para("• Grupos, analistas, categorias e locais são códigos anonimizados."),
-    ]]}}]})
-pages.append(p)
+        para(t("Limitações do dado", "Data limitations"), H1),
+        para(t("• 98% dos incidentes foram abertos entre 29/02 e 31/05/2016; as tendências usam as 13 semanas completas.",
+               "• 98% of incidents were opened between Feb 29 and May 31, 2016; trends use the 13 full weeks.")),
+        para(t("• Todos os incidentes estão fechados: o backlog é histórico (aberto no fim de cada dia).",
+               "• All incidents are closed: the backlog is historical (open at the end of each day).")),
+        para(t("• 1.556 incidentes fechados não têm data de resolução: ficam fora do MTTR.",
+               "• 1,556 closed incidents have no resolution date: they are excluded from MTTR.")),
+        para(t("• O dataset traz só o resultado do SLA (made_sla), sem a meta em horas nem as pausas do relógio.",
+               "• The dataset only has the SLA outcome (made_sla), without the target in hours or clock pauses.")),
+        para(t("• Grupos, analistas, categorias e locais são códigos anonimizados.",
+               "• Groups, analysts, categories and locations are anonymized codes.")),
+    ])
+    pages.append(p)
+    return pages
+
+
+pages = []
+for LANG in LANGS:  # EN primeiro: é o idioma padrão (página inicial e ordem das abas)
+    pages += build_pages()
+LANG = "EN"
+for pg in pages:  # a versão PT fica fora das abas; chega-se a ela pelo switch
+    if pg.lang == "PT":
+        pg.extra["visibility"] = "HiddenInViewMode"
 
 
 # Tema e metadados ----------------------------------------------------------------------------------------------------
@@ -908,7 +1072,9 @@ def main():
             {"name": "RegisteredResources", "type": "RegisteredResources",
              "items": [{"name": "PortfolioBI.json", "path": "PortfolioBI.json", "type": "CustomTheme"},
                        {"name": LINKEDIN_IMG, "path": LINKEDIN_IMG, "type": "Image"},
-                       {"name": COVER_IMG, "path": COVER_IMG, "type": "Image"}]}],
+                       {"name": COVER_IMG, "path": COVER_IMG, "type": "Image"},
+                       {"name": SWITCH_IMG["EN"], "path": SWITCH_IMG["EN"], "type": "Image"},
+                       {"name": SWITCH_IMG["PT"], "path": SWITCH_IMG["PT"], "type": "Image"}]}],
         "settings": {"useStylableVisualContainerHeader": True, "exportDataMode": "AllowSummarized",
                      "defaultDrillFilterOtherVisuals": True, "allowChangeFilterTypes": True,
                      "useEnhancedTooltips": True, "useDefaultAggregateDisplayName": True},
@@ -918,6 +1084,8 @@ def main():
     wj(RP / "StaticResources" / "RegisteredResources" / "PortfolioBI.json", THEME)
     (RP / "StaticResources" / "RegisteredResources" / LINKEDIN_IMG).write_text(LINKEDIN_SVG, encoding="utf-8")
     (RP / "StaticResources" / "RegisteredResources" / COVER_IMG).write_text(COVER_SVG, encoding="utf-8")
+    for lg, item in SWITCH_IMG.items():
+        (RP / "StaticResources" / "RegisteredResources" / item).write_text(switch_svg(lg), encoding="utf-8")
     wj(DEF / "pages" / "pages.json", {
         "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/pagesMetadata/1.1.0/schema.json",
         "pageOrder": [pg.name for pg in pages], "activePageName": pages[0].name})

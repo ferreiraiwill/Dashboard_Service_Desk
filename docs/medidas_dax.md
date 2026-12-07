@@ -1,6 +1,6 @@
 # Medidas DAX
 
-> Gerado por `tools/gerar_doc_medidas.py` a partir do TMDL. 72 medidas, todas com descrição e pasta de exibição (tabela `_Medidas`).
+> Gerado por `tools/gerar_doc_medidas.py` a partir do TMDL. 73 medidas, todas com descrição e pasta de exibição (tabela `_Medidas`).
 
 | Pasta | Medidas |
 |---|---:|
@@ -11,7 +11,7 @@
 | 5. Retrabalho e ping-pong | 8 |
 | 6. Base de conhecimento | 6 |
 | 7. Fluxo do incidente | 6 |
-| 8. Rótulos e cores | 31 |
+| 8. Rótulos e cores | 32 |
 | 9. Metas (premissas) | 3 |
 
 ## 1. Volume
@@ -464,7 +464,10 @@ DIVIDE (
 Texto de apoio do cartão de incidentes.
 
 ```dax
-FORMAT ( [Incidentes Fora do SLA], "#,0" ) & " fora do SLA"
+VAR _EN = [Idioma Atual] = "EN"
+VAR _N = [Incidentes Fora do SLA]
+RETURN
+    IF ( _EN, FORMAT ( _N, "#,0", "en-US" ) & " SLA breaches", FORMAT ( _N, "#,0" ) & " fora do SLA" )
 ```
 
 ### Subtítulo SLA
@@ -472,11 +475,13 @@ FORMAT ( [Incidentes Fora do SLA], "#,0" ) & " fora do SLA"
 Distância do SLA para a meta, com ícone (status nunca só por cor).
 
 ```dax
+VAR _EN = [Idioma Atual] = "EN"
 VAR _Dif = [SLA vs Meta (p.p.)]
 RETURN
     IF (
         NOT ISBLANK ( _Dif ),
-        IF ( _Dif >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( _Dif ), "0.0" ) & " p.p. vs meta"
+        IF ( _Dif >= 0, "▲ ", "▼ " )
+            & IF ( _EN, FORMAT ( ABS ( _Dif ), "0.0", "en-US" ) & " p.p. vs target", FORMAT ( ABS ( _Dif ), "0.0" ) & " p.p. vs meta" )
     )
 ```
 
@@ -485,12 +490,16 @@ RETURN
 Texto de apoio do cartão de MTTR: status (ícone + rótulo) e meta.
 
 ```dax
+VAR _EN = [Idioma Atual] = "EN"
 VAR _N = [Nível MTTR]
 RETURN
     IF (
         NOT ISBLANK ( _N ),
-        SWITCH ( _N, 1, "✔ Na meta", 2, "▲ Atenção", "✖ Crítico" )
-            & " (≤ " & FORMAT ( [Meta MTTR Mediana (h)], "0" ) & " h)"
+        IF (
+            _EN,
+            SWITCH ( _N, 1, "✔ On target", 2, "▲ Attention", "✖ Critical" ) & " (≤ " & FORMAT ( [Meta MTTR Mediana (h)], "0", "en-US" ) & " h" & ")",
+            SWITCH ( _N, 1, "✔ Na meta", 2, "▲ Atenção", "✖ Crítico" ) & " (≤ " & FORMAT ( [Meta MTTR Mediana (h)], "0" ) & " h" & ")"
+        )
     )
 ```
 
@@ -499,7 +508,9 @@ RETURN
 Texto de apoio do cartão de backlog.
 
 ```dax
-"Pico: " & FORMAT ( [Backlog Pico], "#,0" )
+VAR _EN = [Idioma Atual] = "EN"
+RETURN
+    IF ( _EN, "Peak: " & FORMAT ( [Backlog Pico], "#,0", "en-US" ), "Pico: " & FORMAT ( [Backlog Pico], "#,0" ) )
 ```
 
 ### Subtítulo Reabertura
@@ -507,12 +518,16 @@ Texto de apoio do cartão de backlog.
 Texto de apoio do cartão de reabertura: status (ícone + rótulo) e meta.
 
 ```dax
+VAR _EN = [Idioma Atual] = "EN"
 VAR _N = [Nível Reabertura]
 RETURN
     IF (
         NOT ISBLANK ( _N ),
-        SWITCH ( _N, 1, "✔ Na meta", 2, "▲ Atenção", "✖ Crítico" )
-            & " (≤ " & FORMAT ( [Meta Reabertura %], "0%" ) & ")"
+        IF (
+            _EN,
+            SWITCH ( _N, 1, "✔ On target", 2, "▲ Attention", "✖ Critical" ) & " (≤ " & FORMAT ( [Meta Reabertura %], "0%", "en-US" ) & ")",
+            SWITCH ( _N, 1, "✔ Na meta", 2, "▲ Atenção", "✖ Crítico" ) & " (≤ " & FORMAT ( [Meta Reabertura %], "0%" ) & ")"
+        )
     )
 ```
 
@@ -521,12 +536,16 @@ RETURN
 Texto de apoio do cartão de reatribuição: status (ícone + rótulo) e meta.
 
 ```dax
+VAR _EN = [Idioma Atual] = "EN"
 VAR _N = [Nível Reatribuição]
 RETURN
     IF (
         NOT ISBLANK ( _N ),
-        SWITCH ( _N, 1, "✔ Na meta", 2, "▲ Atenção", "✖ Crítico" )
-            & " (≤ " & FORMAT ( [Meta Reatribuição Média], "0.0" ) & ")"
+        IF (
+            _EN,
+            SWITCH ( _N, 1, "✔ On target", 2, "▲ Attention", "✖ Critical" ) & " (≤ " & FORMAT ( [Meta Reatribuição Média], "0.0", "en-US" ) & ")",
+            SWITCH ( _N, 1, "✔ Na meta", 2, "▲ Atenção", "✖ Crítico" ) & " (≤ " & FORMAT ( [Meta Reatribuição Média], "0.0" ) & ")"
+        )
     )
 ```
 
@@ -551,7 +570,13 @@ SWITCH ( [Nível SLA], 1, "#D7F2DC", 2, "#FDEFC7", 3, "#F9D4D4" )
 Título dinâmico da página de detalhe.
 
 ```dax
-"Incidente " & SELECTEDVALUE ( fact_incident[incident_number], "— selecione um incidente" )
+VAR _EN = [Idioma Atual] = "EN"
+RETURN
+    IF (
+        _EN,
+        "Incident " & SELECTEDVALUE ( fact_incident[incident_number], "— select an incident" ),
+        "Incidente " & SELECTEDVALUE ( fact_incident[incident_number], "— selecione um incidente" )
+    )
 ```
 
 ### Prioridade do Incidente
@@ -559,7 +584,13 @@ Título dinâmico da página de detalhe.
 Prioridade do incidente em foco. Usa RELATED porque o filtro de drill-through está na fato e não chega à dimensão.
 
 ```dax
-IF ( HASONEVALUE ( fact_incident[incident_number] ), MAXX ( fact_incident, RELATED ( dim_priority[prioridade] ) ), "—" )
+VAR _EN = [Idioma Atual] = "EN"
+RETURN
+    IF (
+        HASONEVALUE ( fact_incident[incident_number] ),
+        IF ( _EN, MAXX ( fact_incident, RELATED ( dim_priority[prioridade_en] ) ), MAXX ( fact_incident, RELATED ( dim_priority[prioridade] ) ) ),
+        "—"
+    )
 ```
 
 ### Grupo Final do Incidente
@@ -567,7 +598,13 @@ IF ( HASONEVALUE ( fact_incident[incident_number] ), MAXX ( fact_incident, RELAT
 Grupo final do incidente em foco (RELATED a partir da fato, pelo mesmo motivo).
 
 ```dax
-IF ( HASONEVALUE ( fact_incident[incident_number] ), MAXX ( fact_incident, RELATED ( dim_group[group_name] ) ), "—" )
+VAR _EN = [Idioma Atual] = "EN"
+RETURN
+    IF (
+        HASONEVALUE ( fact_incident[incident_number] ),
+        IF ( _EN, MAXX ( fact_incident, RELATED ( dim_group[group_name_en] ) ), MAXX ( fact_incident, RELATED ( dim_group[group_name] ) ) ),
+        "—"
+    )
 ```
 
 ### Status SLA do Incidente
@@ -575,7 +612,9 @@ IF ( HASONEVALUE ( fact_incident[incident_number] ), MAXX ( fact_incident, RELAT
 Resultado de SLA do incidente selecionado.
 
 ```dax
-SELECTEDVALUE ( fact_incident[status_sla], "—" )
+VAR _EN = [Idioma Atual] = "EN"
+RETURN
+    IF ( _EN, SELECTEDVALUE ( fact_incident[status_sla_en], "—" ), SELECTEDVALUE ( fact_incident[status_sla], "—" ) )
 ```
 
 ### Período dos Dados
@@ -783,6 +822,14 @@ Coluna semanal: âmbar quando o volume fica acima da média do período (pressã
 VAR _Inc = [Incidentes]
 RETURN
     IF ( NOT ISBLANK ( _Inc ), IF ( _Inc > [Média Semanal de Incidentes], "#FBB315", "#274C77" ) )
+```
+
+### Idioma Atual
+
+Idioma da página (EN padrão, PT): lido da tabela desconectada dim_idioma, filtrada em cada página.
+
+```dax
+SELECTEDVALUE ( dim_idioma[idioma], "EN" )
 ```
 
 

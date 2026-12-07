@@ -10,7 +10,7 @@ model Model
 
 annotation __PBI_TimeIntelligenceEnabled = 0
 
-annotation PBI_QueryOrder = ["PastaDados", "fact_incident", "fact_incident_event", "fact_reassignment", "dim_date", "dim_group", "dim_group_origem", "dim_group_destino", "dim_analyst", "dim_category", "dim_priority", "dim_ci", "dim_channel", "dim_location", "dim_state", "_Medidas"]
+annotation PBI_QueryOrder = ["PastaDados", "fact_incident", "fact_incident_event", "fact_reassignment", "dim_date", "dim_group", "dim_group_origem", "dim_group_destino", "dim_analyst", "dim_category", "dim_priority", "dim_ci", "dim_channel", "dim_location", "dim_state", "dim_idioma", "_Medidas"]
 
 annotation PBI_ProTooling = ["DevMode","MCP-PBIModeling"]
 
@@ -28,6 +28,7 @@ ref table dim_ci
 ref table dim_channel
 ref table dim_location
 ref table dim_state
+ref table dim_idioma
 ref table _Medidas
 
 ref cultureInfo pt-BR

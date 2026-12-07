@@ -78,13 +78,31 @@ table fact_incident_event
 
 		annotation SummarizationSetBy = User
 
+	/// Rótulo em inglês de event_group_name (versão EN do relatório).
+	column event_group_name_en
+		dataType: string
+		lineageTag: 34fd3477-cc44-5e49-9b63-60124713e12e
+		summarizeBy: none
+		sourceColumn: event_group_name_en
+
+		annotation SummarizationSetBy = User
+
+	/// Rótulo em inglês de event_analyst_name (versão EN do relatório).
+	column event_analyst_name_en
+		dataType: string
+		lineageTag: 1eb959d1-70e0-540c-968a-32526c8fafec
+		summarizeBy: none
+		sourceColumn: event_analyst_name_en
+
+		annotation SummarizationSetBy = User
+
 	partition fact_incident_event = m
 		mode: import
 		source =
 				let
 				    Fonte = Parquet.Document ( File.Contents ( PastaDados & "fact_incident_event.parquet" ) ),
-				    Colunas = Table.SelectColumns ( Fonte, {"event_key", "incident_number", "event_seq", "state_key", "event_group_name", "event_analyst_name", "updated_at", "duration_hours"} ),
-				    Tipos = Table.TransformColumnTypes ( Colunas, {{"event_key", Int64.Type}, {"incident_number", type text}, {"event_seq", Int64.Type}, {"state_key", Int64.Type}, {"event_group_name", type text}, {"event_analyst_name", type text}, {"updated_at", type datetime}, {"duration_hours", type number}} )
+				    Colunas = Table.SelectColumns ( Fonte, {"event_key", "incident_number", "event_seq", "state_key", "event_group_name", "event_group_name_en", "event_analyst_name", "event_analyst_name_en", "updated_at", "duration_hours"} ),
+				    Tipos = Table.TransformColumnTypes ( Colunas, {{"event_key", Int64.Type}, {"incident_number", type text}, {"event_seq", Int64.Type}, {"state_key", Int64.Type}, {"event_group_name", type text}, {"event_group_name_en", type text}, {"event_analyst_name", type text}, {"event_analyst_name_en", type text}, {"updated_at", type datetime}, {"duration_hours", type number}} )
 				in
 				    Tipos
 

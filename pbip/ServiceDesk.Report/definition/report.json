@@ -72,6 +72,16 @@
           "name": "capa_fundo.svg",
           "path": "capa_fundo.svg",
           "type": "Image"
+        },
+        {
+          "name": "switch_en.svg",
+          "path": "switch_en.svg",
+          "type": "Image"
+        },
+        {
+          "name": "switch_pt.svg",
+          "path": "switch_pt.svg",
+          "type": "Image"
         }
       ]
     }

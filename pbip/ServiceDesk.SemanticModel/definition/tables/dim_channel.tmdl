@@ -30,13 +30,22 @@ table dim_channel
 
 		annotation SummarizationSetBy = User
 
+	/// Rótulo em inglês de canal (versão EN do relatório).
+	column canal_en
+		dataType: string
+		lineageTag: 044923be-688d-501d-9b4c-d92b35201285
+		summarizeBy: none
+		sourceColumn: canal_en
+
+		annotation SummarizationSetBy = User
+
 	partition dim_channel = m
 		mode: import
 		source =
 				let
 				    Fonte = Parquet.Document ( File.Contents ( PastaDados & "dim_channel.parquet" ) ),
-				    Colunas = Table.SelectColumns ( Fonte, {"channel_key", "canal", "contact_type"} ),
-				    Tipos = Table.TransformColumnTypes ( Colunas, {{"channel_key", Int64.Type}, {"canal", type text}, {"contact_type", type text}} )
+				    Colunas = Table.SelectColumns ( Fonte, {"channel_key", "canal", "canal_en", "contact_type"} ),
+				    Tipos = Table.TransformColumnTypes ( Colunas, {{"channel_key", Int64.Type}, {"canal", type text}, {"canal_en", type text}, {"contact_type", type text}} )
 				in
 				    Tipos
 

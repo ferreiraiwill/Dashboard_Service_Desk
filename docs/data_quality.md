@@ -1,6 +1,6 @@
 # Qualidade de dados — Projeto 1 (Service Desk)
 
-> Gerado por `etl/01_servicenow.py` em 2026-12-07 14:16. Reexecute o ETL para atualizar. Os mesmos testes rodam no `pytest`.
+> Gerado por `etl/01_servicenow.py` em 2026-12-07 15:42. Reexecute o ETL para atualizar. Os mesmos testes rodam no `pytest`.
 
 **Resultado: 53/53 testes aprovados.**
 
@@ -66,18 +66,18 @@
 
 | Tabela | Linhas | Tamanho (KB) |
 |---|---:|---:|
-| `fact_incident` | 24,918 | 817 |
-| `fact_incident_event` | 141,712 | 2,234 |
+| `fact_incident` | 24,918 | 834 |
+| `fact_incident_event` | 141,712 | 2,362 |
 | `fact_reassignment` | 17,914 | 185 |
 | `dim_date` | 731 | 10 |
 | `dim_group` | 79 | 1 |
 | `dim_analyst` | 235 | 1 |
-| `dim_category` | 2,092 | 11 |
+| `dim_category` | 2,092 | 12 |
 | `dim_priority` | 8 | 2 |
 | `dim_ci` | 51 | 1 |
 | `dim_channel` | 6 | 1 |
 | `dim_location` | 225 | 1 |
-| `dim_state` | 9 | 1 |
+| `dim_state` | 9 | 2 |
 
 ## % de nulos — `fact_incident`
 
@@ -119,6 +119,10 @@ Nulos esperados: datas de resolução (incidentes fechados sem `resolved_at` na 
 | `uso_base_conhecimento` | 0 | 0.0% |
 | `passou_por_espera` | 0 | 0.0% |
 | `faixa_reatribuicao` | 0 | 0.0% |
+| `status_sla_en` | 0 | 0.0% |
+| `uso_base_conhecimento_en` | 0 | 0.0% |
+| `passou_por_espera_en` | 0 | 0.0% |
+| `faixa_reatribuicao_en` | 0 | 0.0% |
 | `faixa_reatribuicao_ordem` | 0 | 0.0% |
 | `is_outlier_p99` | 0 | 0.0% |
 | `is_main_period` | 0 | 0.0% |

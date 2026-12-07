@@ -21,13 +21,22 @@ table dim_group
 
 		annotation SummarizationSetBy = User
 
+	/// Rótulo em inglês de group_name (versão EN do relatório).
+	column group_name_en
+		dataType: string
+		lineageTag: bc7486b7-5d7c-5774-944c-5759f18888fa
+		summarizeBy: none
+		sourceColumn: group_name_en
+
+		annotation SummarizationSetBy = User
+
 	partition dim_group = m
 		mode: import
 		source =
 				let
 				    Fonte = Parquet.Document ( File.Contents ( PastaDados & "dim_group.parquet" ) ),
-				    Colunas = Table.SelectColumns ( Fonte, {"group_key", "group_name"} ),
-				    Tipos = Table.TransformColumnTypes ( Colunas, {{"group_key", Int64.Type}, {"group_name", type text}} )
+				    Colunas = Table.SelectColumns ( Fonte, {"group_key", "group_name", "group_name_en"} ),
+				    Tipos = Table.TransformColumnTypes ( Colunas, {{"group_key", Int64.Type}, {"group_name", type text}, {"group_name_en", type text}} )
 				in
 				    Tipos
 

@@ -144,13 +144,23 @@ table dim_date
 
 		annotation SummarizationSetBy = User
 
+	/// Rótulo em inglês de month_year_label (versão EN do relatório).
+	column month_year_label_en
+		dataType: string
+		lineageTag: bf40cb44-9212-52bc-9913-407d48c101b9
+		summarizeBy: none
+		sourceColumn: month_year_label_en
+		sortByColumn: year_month_sort
+
+		annotation SummarizationSetBy = User
+
 	partition dim_date = m
 		mode: import
 		source =
 				let
 				    Fonte = Parquet.Document ( File.Contents ( PastaDados & "dim_date.parquet" ) ),
-				    Colunas = Table.SelectColumns ( Fonte, {"date", "year", "month_number", "month_name", "month_year_label", "year_month_sort", "month_start", "week_start", "iso_year_week", "week_label", "weekday_number", "weekday_name", "is_weekend", "is_main_period"} ),
-				    Tipos = Table.TransformColumnTypes ( Colunas, {{"date", type date}, {"year", Int64.Type}, {"month_number", Int64.Type}, {"month_name", type text}, {"month_year_label", type text}, {"year_month_sort", Int64.Type}, {"month_start", type date}, {"week_start", type date}, {"iso_year_week", Int64.Type}, {"week_label", type text}, {"weekday_number", Int64.Type}, {"weekday_name", type text}, {"is_weekend", type logical}, {"is_main_period", type logical}} )
+				    Colunas = Table.SelectColumns ( Fonte, {"date", "year", "month_number", "month_name", "month_year_label", "month_year_label_en", "year_month_sort", "month_start", "week_start", "iso_year_week", "week_label", "weekday_number", "weekday_name", "is_weekend", "is_main_period"} ),
+				    Tipos = Table.TransformColumnTypes ( Colunas, {{"date", type date}, {"year", Int64.Type}, {"month_number", Int64.Type}, {"month_name", type text}, {"month_year_label", type text}, {"month_year_label_en", type text}, {"year_month_sort", Int64.Type}, {"month_start", type date}, {"week_start", type date}, {"iso_year_week", Int64.Type}, {"week_label", type text}, {"weekday_number", Int64.Type}, {"weekday_name", type text}, {"is_weekend", type logical}, {"is_main_period", type logical}} )
 				in
 				    Tipos
 

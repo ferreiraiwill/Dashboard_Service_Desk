@@ -331,13 +331,50 @@ table fact_incident
 
 		annotation SummarizationSetBy = User
 
+	/// Rótulo em inglês de status_sla (versão EN do relatório).
+	column status_sla_en
+		dataType: string
+		lineageTag: 3b0d4b2f-3e08-52e1-a16a-c9fd6387e2e1
+		summarizeBy: none
+		sourceColumn: status_sla_en
+
+		annotation SummarizationSetBy = User
+
+	/// Rótulo em inglês de uso_base_conhecimento (versão EN do relatório).
+	column uso_base_conhecimento_en
+		dataType: string
+		lineageTag: 42fba389-df99-5657-bf8b-83c369ab6dd3
+		summarizeBy: none
+		sourceColumn: uso_base_conhecimento_en
+
+		annotation SummarizationSetBy = User
+
+	/// Rótulo em inglês de passou_por_espera (versão EN do relatório).
+	column passou_por_espera_en
+		dataType: string
+		lineageTag: 1b48e45f-563f-55e4-aaa1-d3b4b10bf9bc
+		summarizeBy: none
+		sourceColumn: passou_por_espera_en
+
+		annotation SummarizationSetBy = User
+
+	/// Rótulo em inglês de faixa_reatribuicao (versão EN do relatório).
+	column faixa_reatribuicao_en
+		dataType: string
+		lineageTag: 20698483-f90a-575b-8024-5aa6d9f1b5cb
+		summarizeBy: none
+		sourceColumn: faixa_reatribuicao_en
+		sortByColumn: faixa_reatribuicao_ordem
+
+		annotation SummarizationSetBy = User
+
 	partition fact_incident = m
 		mode: import
 		source =
 				let
 				    Fonte = Parquet.Document ( File.Contents ( PastaDados & "fact_incident.parquet" ) ),
-				    Colunas = Table.SelectColumns ( Fonte, {"incident_number", "opened_at", "opened_date", "resolved_at", "resolved_date", "closed_at", "closed_date", "backlog_exit_date", "priority_key", "category_key", "ci_key", "channel_key", "location_key", "group_key", "first_group_key", "analyst_key", "made_sla", "knowledge", "had_waiting_state", "reassignment_count", "reopen_count", "event_count", "group_handoffs", "resolution_hours", "close_lag_hours", "is_outlier_p99", "status_sla", "uso_base_conhecimento", "passou_por_espera", "faixa_reatribuicao", "faixa_reatribuicao_ordem", "closed_code", "resolved_by"} ),
-				    Tipos = Table.TransformColumnTypes ( Colunas, {{"incident_number", type text}, {"opened_at", type datetime}, {"opened_date", type date}, {"resolved_at", type datetime}, {"resolved_date", type date}, {"closed_at", type datetime}, {"closed_date", type date}, {"backlog_exit_date", type date}, {"priority_key", Int64.Type}, {"category_key", Int64.Type}, {"ci_key", Int64.Type}, {"channel_key", Int64.Type}, {"location_key", Int64.Type}, {"group_key", Int64.Type}, {"first_group_key", Int64.Type}, {"analyst_key", Int64.Type}, {"made_sla", type logical}, {"knowledge", type logical}, {"had_waiting_state", type logical}, {"reassignment_count", Int64.Type}, {"reopen_count", Int64.Type}, {"event_count", Int64.Type}, {"group_handoffs", Int64.Type}, {"resolution_hours", type number}, {"close_lag_hours", type number}, {"is_outlier_p99", type logical}, {"status_sla", type text}, {"uso_base_conhecimento", type text}, {"passou_por_espera", type text}, {"faixa_reatribuicao", type text}, {"faixa_reatribuicao_ordem", Int64.Type}, {"closed_code", type text}, {"resolved_by", type text}} )
+				    Colunas = Table.SelectColumns ( Fonte, {"incident_number", "opened_at", "opened_date", "resolved_at", "resolved_date", "closed_at", "closed_date", "backlog_exit_date", "priority_key", "category_key", "ci_key", "channel_key", "location_key", "group_key", "first_group_key", "analyst_key", "made_sla", "knowledge", "had_waiting_state", "reassignment_count", "reopen_count", "event_count", "group_handoffs", "resolution_hours", "close_lag_hours", "is_outlier_p99", "status_sla", "status_sla_en", "uso_base_conhecimento", "uso_base_conhecimento_en", "passou_por_espera", "passou_por_espera_en", "faixa_reatribuicao", "faixa_reatribuicao_en", "faixa_reatribuicao_ordem", "closed_code", "resolved_by"} ),
+				    Tipos = Table.TransformColumnTypes ( Colunas, {{"incident_number", type text}, {"opened_at", type datetime}, {"opened_date", type date}, {"resolved_at", type datetime}, {"resolved_date", type date}, {"closed_at", type datetime}, {"closed_date", type date}, {"backlog_exit_date", type date}, {"priority_key", Int64.Type}, {"category_key", Int64.Type}, {"ci_key", Int64.Type}, {"channel_key", Int64.Type}, {"location_key", Int64.Type}, {"group_key", Int64.Type}, {"first_group_key", Int64.Type}, {"analyst_key", Int64.Type}, {"made_sla", type logical}, {"knowledge", type logical}, {"had_waiting_state", type logical}, {"reassignment_count", Int64.Type}, {"reopen_count", Int64.Type}, {"event_count", Int64.Type}, {"group_handoffs", Int64.Type}, {"resolution_hours", type number}, {"close_lag_hours", type number}, {"is_outlier_p99", type logical}, {"status_sla", type text}, {"status_sla_en", type text}, {"uso_base_conhecimento", type text}, {"uso_base_conhecimento_en", type text}, {"passou_por_espera", type text}, {"passou_por_espera_en", type text}, {"faixa_reatribuicao", type text}, {"faixa_reatribuicao_en", type text}, {"faixa_reatribuicao_ordem", Int64.Type}, {"closed_code", type text}, {"resolved_by", type text}} )
 				in
 				    Tipos
 

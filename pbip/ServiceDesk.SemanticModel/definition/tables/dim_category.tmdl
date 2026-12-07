@@ -54,13 +54,22 @@ table dim_category
 			lineageTag: 761edb27-9024-5296-b3bd-7b3f2d136640
 			column: symptom
 
+	/// Rótulo em inglês de category (versão EN do relatório).
+	column category_en
+		dataType: string
+		lineageTag: e8cf3c41-da6f-5a3e-b39b-b9efa1f3bf69
+		summarizeBy: none
+		sourceColumn: category_en
+
+		annotation SummarizationSetBy = User
+
 	partition dim_category = m
 		mode: import
 		source =
 				let
 				    Fonte = Parquet.Document ( File.Contents ( PastaDados & "dim_category.parquet" ) ),
-				    Colunas = Table.SelectColumns ( Fonte, {"category_key", "category", "subcategory", "symptom"} ),
-				    Tipos = Table.TransformColumnTypes ( Colunas, {{"category_key", Int64.Type}, {"category", type text}, {"subcategory", type text}, {"symptom", type text}} )
+				    Colunas = Table.SelectColumns ( Fonte, {"category_key", "category", "category_en", "subcategory", "symptom"} ),
+				    Tipos = Table.TransformColumnTypes ( Colunas, {{"category_key", Int64.Type}, {"category", type text}, {"category_en", type text}, {"subcategory", type text}, {"symptom", type text}} )
 				in
 				    Tipos
 

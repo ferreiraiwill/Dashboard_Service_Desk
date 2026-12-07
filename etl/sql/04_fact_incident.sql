@@ -79,6 +79,13 @@ SELECT
          WHEN b.reassignment_count = 1 THEN '1'
          WHEN b.reassignment_count <= 3 THEN '2 a 3'
          ELSE '4 ou mais' END                      AS faixa_reatribuicao,
+    CASE WHEN b.made_sla THEN 'Within SLA' ELSE 'SLA breached' END AS status_sla_en,
+    CASE WHEN b.knowledge THEN 'With article' ELSE 'No article' END AS uso_base_conhecimento_en,
+    CASE WHEN b.had_waiting_state THEN 'Had waiting' ELSE 'No waiting' END AS passou_por_espera_en,
+    CASE WHEN b.reassignment_count = 0 THEN '0'
+         WHEN b.reassignment_count = 1 THEN '1'
+         WHEN b.reassignment_count <= 3 THEN '2 to 3'
+         ELSE '4 or more' END                      AS faixa_reatribuicao_en,
     CAST(CASE WHEN b.reassignment_count = 0 THEN 1
          WHEN b.reassignment_count = 1 THEN 2
          WHEN b.reassignment_count <= 3 THEN 3

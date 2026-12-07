@@ -32,6 +32,8 @@ SELECT
      'agosto','setembro','outubro','novembro','dezembro'][month(date)] AS month_name,
     ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'][month(date)]
         || '/' || right(CAST(year(date) AS VARCHAR), 2)              AS month_year_label,
+    ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][month(date)]
+        || '/' || right(CAST(year(date) AS VARCHAR), 2)              AS month_year_label_en,
     year(date) * 100 + month(date)                                   AS year_month_sort,
     CAST(date_trunc('month', date) AS DATE)                          AS month_start,
     CAST(date_trunc('week', date) AS DATE)                           AS week_start,

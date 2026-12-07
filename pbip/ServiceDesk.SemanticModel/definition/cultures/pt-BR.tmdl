@@ -15,7 +15,7 @@ cultureInfo pt-BR
 			      "State": "Generated",
 			      "Terms": [
 			        {
-			          "SLA %": {
+			          "SLA cumprido": {
 			            "State": "Suggested",
 			            "Source": {
 			              "Type": "External",
@@ -25,7 +25,7 @@ cultureInfo pt-BR
 			          }
 			        },
 			        {
-			          "SLA cumprido": {
+			          "SLA %": {
 			            "State": "Suggested",
 			            "Source": {
 			              "Type": "External",
@@ -422,7 +422,7 @@ cultureInfo pt-BR
 			      "State": "Generated",
 			      "Terms": [
 			        {
-			          "Mediana por passagem (h)": {
+			          "Mediana por passagem de estado (h)": {
 			            "State": "Suggested",
 			            "Source": {
 			              "Type": "External",
@@ -432,7 +432,7 @@ cultureInfo pt-BR
 			          }
 			        },
 			        {
-			          "Mediana por passagem de estado (h)": {
+			          "Mediana por passagem (h)": {
 			            "State": "Suggested",
 			            "Source": {
 			              "Type": "External",
@@ -516,7 +516,7 @@ cultureInfo pt-BR
 			      "State": "Generated",
 			      "Terms": [
 			        {
-			          "Trocas de grupo": {
+			          "Trocas": {
 			            "State": "Suggested",
 			            "Source": {
 			              "Type": "External",
@@ -526,7 +526,7 @@ cultureInfo pt-BR
 			          }
 			        },
 			        {
-			          "Trocas": {
+			          "Trocas de grupo": {
 			            "State": "Suggested",
 			            "Source": {
 			              "Type": "External",
@@ -631,7 +631,7 @@ cultureInfo pt-BR
 			      "State": "Generated",
 			      "Terms": [
 			        {
-			          "Incidentes com artigo": {
+			          "% com artigo": {
 			            "State": "Suggested",
 			            "Source": {
 			              "Type": "External",
@@ -641,7 +641,7 @@ cultureInfo pt-BR
 			          }
 			        },
 			        {
-			          "% com artigo": {
+			          "Incidentes com artigo": {
 			            "State": "Suggested",
 			            "Source": {
 			              "Type": "External",
@@ -683,7 +683,7 @@ cultureInfo pt-BR
 			      "State": "Generated",
 			      "Terms": [
 			        {
-			          "MTTR med. c/ artigo (h)": {
+			          "MTTR med. com (h)": {
 			            "State": "Suggested",
 			            "Source": {
 			              "Type": "External",
@@ -693,7 +693,7 @@ cultureInfo pt-BR
 			          }
 			        },
 			        {
-			          "MTTR med. com (h)": {
+			          "MTTR med. c/ artigo (h)": {
 			            "State": "Suggested",
 			            "Source": {
 			              "Type": "External",
@@ -714,7 +714,7 @@ cultureInfo pt-BR
 			      "State": "Generated",
 			      "Terms": [
 			        {
-			          "MTTR med. s/ artigo (h)": {
+			          "MTTR med. sem (h)": {
 			            "State": "Suggested",
 			            "Source": {
 			              "Type": "External",
@@ -724,7 +724,7 @@ cultureInfo pt-BR
 			          }
 			        },
 			        {
-			          "MTTR med. sem (h)": {
+			          "MTTR med. s/ artigo (h)": {
 			            "State": "Suggested",
 			            "Source": {
 			              "Type": "External",
@@ -1218,6 +1218,27 @@ cultureInfo pt-BR
 			      "Terms": [
 			        {
 			          "Fase": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "table_medidas.média_semanal_de_incidentes": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "_Medidas",
+			          "ConceptualProperty": "Média Semanal de Incidentes"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Média semanal": {
 			            "State": "Suggested",
 			            "Source": {
 			              "Type": "External",

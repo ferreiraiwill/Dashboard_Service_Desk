@@ -94,3 +94,22 @@ No modelo Power BI, `dim_group` também é carregada como **`dim_group_origem`**
 | `dim_channel` | 6 | `channel_key`, `contact_type`, `canal` | Canal de abertura |
 | `dim_location` | 225 | `location_key`, `location_name` | Local |
 | `dim_state` | 9 | `state_key`, `incident_state`, `estado`, `fase`, `is_waiting`, `state_order` | Ciclo de vida; `-100` = estado inválido da origem |
+
+## Colunas em inglês (switch de idioma)
+
+O relatório tem versão EN (padrão) e PT. Cada rótulo que vem dos dados ganhou uma coluna `<coluna>_en`, usada
+nas páginas em inglês. O membro `-1` vira "Not informed".
+
+| Tabela | Colunas `_en` | Exemplo PT → EN |
+|---|---|---|
+| `dim_group`, `dim_group_origem`, `dim_group_destino` | `group_name_en`, `grupo_origem_en`, `grupo_destino_en` | Não informado → Not informed |
+| `dim_analyst` | `analyst_name_en` | Não informado → Not informed |
+| `dim_category` | `category_en` | Não informado → Not informed |
+| `dim_channel` | `canal_en` | Telefone → Phone |
+| `dim_priority` | `prioridade_en`, `prioridade_nome_en` | 1 - Crítica → 1 - Critical; Crítica → Critical |
+| `dim_state` | `estado_en`, `fase_en` | Em atendimento → In progress; Em espera → Waiting |
+| `dim_date` | `month_year_label_en` | abr/16 → Apr/16 |
+| `fact_incident` | `status_sla_en`, `uso_base_conhecimento_en`, `passou_por_espera_en`, `faixa_reatribuicao_en` | Fora do SLA → SLA breached; 2 a 3 → 2 to 3 |
+| `fact_incident_event` | `event_group_name_en`, `event_analyst_name_en` | Não informado → Not informed |
+| `dim_idioma` (só no modelo) | `idioma` | EN / PT: tabela desconectada que cada página filtra |
+
