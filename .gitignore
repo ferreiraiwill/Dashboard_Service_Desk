@@ -1,0 +1,22 @@
+# Dados: o bruto e o processado não são versionados (reprodutíveis via etl/)
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Power BI (PBIP): cache local e configurações do usuário
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+*.pbix
+
+# Sistema / editor
+.vscode/
+.DS_Store
+Thumbs.db
+desktop.ini
